@@ -1,13 +1,62 @@
 allprojects {
     repositories {
+        // Aliyun mirrors first; official repositories below are the fallback.
+        maven { url "https://maven.aliyun.com/repository/google" }
+        maven { url "https://maven.aliyun.com/repository/public" }
+        maven { url "https://maven.aliyun.com/repository/gradle-plugin" }
         google()
         mavenCentral()
     }
 }
 
-rootProject.buildDir = '../build'
+// Put the mirrors ahead of the repositories that plugin subprojects declare for
+// their own buildscript classpaths (their google()/mavenCentral() remain as fallback).
 subprojects {
-    project.buildDir = "${rootProject.buildDir}/${project.name}"
+    buildscript {
+        repositories {
+            maven { url "https://maven.aliyun.com/repository/google" }
+            maven { url "https://maven.aliyun.com/repository/public" }
+            maven { url "https://maven.aliyun.com/repository/gradle-plugin" }
+        }
+    }
+}
+
+// Legacy plugins (e.g. device_apps) still call jcenter(), which was removed in Gradle 9.
+// Provide it as an alias for mavenCentral() before subproject scripts are evaluated.
+def addJcenterShim = { handler ->
+    handler.metaClass.jcenter = { -> delegate.mavenCentral() }
+}
+// Shim every project now (including the root project, for which beforeProject does not fire)
+// and any project added later.
+allprojects { proj ->
+    addJcenterShim(proj.repositories)
+    addJcenterShim(proj.buildscript.repositories)
+}
+gradle.beforeProject { proj ->
+    addJcenterShim(proj.repositories)
+    addJcenterShim(proj.buildscript.repositories)
+}
+
+def newBuildDir = rootProject.layout.buildDirectory.dir('../../build').get()
+rootProject.layout.buildDirectory.value(newBuildDir)
+subprojects {
+    layout.buildDirectory.value(newBuildDir.dir(project.name))
+}
+
+// file_picker 11.0.3 only applies KGP on AGP < 9, assuming AGP's built-in Kotlin.
+// This project disables built-in Kotlin (android.builtInKotlin=false, as the Flutter
+// template does), so apply KGP for it to compile its Kotlin sources.
+subprojects { proj ->
+    if (proj.name == "file_picker") {
+        proj.pluginManager.withPlugin("com.android.library") {
+            proj.pluginManager.apply("org.jetbrains.kotlin.android")
+            proj.kotlin {
+                compilerOptions {
+                    jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+                }
+            }
+        }
+    }
 }
 
 // temporary fix to keep using device_apps
@@ -49,5 +98,5 @@ subprojects {
 }
 
 tasks.register("clean", Delete) {
-    delete rootProject.buildDir
+    delete rootProject.layout.buildDirectory
 }
