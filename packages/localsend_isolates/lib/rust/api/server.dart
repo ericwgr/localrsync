@@ -141,6 +141,13 @@ abstract class RsHttpServer implements RustOpaqueInterface {
   /// the sync with the given status and message.
   Future<void> respondSyncManifest({required String sessionId, required RsSyncManifestDecision decision});
 
+  /// Answers the pending [RsServerEvent::SyncSetFolderRequested] event.
+  ///
+  /// Passing [RsSyncSetFolderDecision::Accept] responds with 200 and the
+  /// resulting sync folder information. [RsSyncSetFolderDecision::Reject]
+  /// refuses the request with the given status and message.
+  Future<void> respondSyncSetFolder({required String requestId, required RsSyncSetFolderDecision decision});
+
   /// Stops the server.
   /// Returns after the listeners are closed, so the port can be bound again.
   Future<void> stop();
@@ -300,6 +307,26 @@ sealed class RsServerEvent with _$RsServerEvent {
     String? certFingerprint,
   }) = RsServerEvent_SyncFolderInfoRequested;
 
+  /// A device requests to change this device's sync folder via
+  /// `POST /api/localsend/v2/sync/set-folder`.
+  ///
+  /// The application validates and applies [path] and must answer with
+  /// [RsHttpServer::respond_sync_set_folder] using [request_id].
+  const factory RsServerEvent.syncSetFolderRequested({
+    /// The IP address of the requesting device.
+    required String ip,
+
+    /// The SHA-256 fingerprint (uppercase hex) of the requester's client
+    /// certificate verified during the mTLS handshake.
+    String? certFingerprint,
+
+    /// The absolute path requested as the new sync folder.
+    required String path,
+
+    /// Identifies the pending request when it is answered.
+    required String requestId,
+  }) = RsServerEvent_SyncSetFolderRequested;
+
   /// A sync initiator submits its directory listing via
   /// `POST /api/localsend/v2/sync/manifest`.
   ///
@@ -359,6 +386,22 @@ sealed class RsSyncManifestDecision with _$RsSyncManifestDecision {
     required int status,
     required String message,
   }) = RsSyncManifestDecision_Reject;
+}
+
+@freezed
+sealed class RsSyncSetFolderDecision with _$RsSyncSetFolderDecision {
+  const RsSyncSetFolderDecision._();
+
+  /// The folder was applied; carries the resulting sync folder information.
+  const factory RsSyncSetFolderDecision.accept(
+    SyncFolderInfoDtoV2 field0,
+  ) = RsSyncSetFolderDecision_Accept;
+
+  /// Reject the request with an HTTP status code and an error message.
+  const factory RsSyncSetFolderDecision.reject({
+    required int status,
+    required String message,
+  }) = RsSyncSetFolderDecision_Reject;
 }
 
 enum SessionEndReasonV2 {

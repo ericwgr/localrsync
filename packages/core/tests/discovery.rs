@@ -21,6 +21,7 @@ use localsend::util::interface::InterfaceFilter;
 use std::net::{Ipv4Addr, Ipv6Addr};
 use std::sync::atomic::{AtomicU16, Ordering};
 use std::time::Duration;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::{mpsc, oneshot};
 
 /// Like the group the protocol uses, but distinct from it (and from the one in
@@ -120,8 +121,19 @@ async fn start_instance(
     multicast_port: u16,
     server_port: u16,
 ) -> Option<TestInstance> {
+    start_instance_scoped(alias, multicast_port, server_port, None).await
+}
+
+/// Like [start_instance], but with a discovery app id scope, so that only
+/// peers identifying themselves with that app id are discovered.
+async fn start_instance_scoped(
+    alias: &str,
+    multicast_port: u16,
+    server_port: u16,
+    app_id: Option<&str>,
+) -> Option<TestInstance> {
     let cert = generate_self_signed().expect("Failed to generate an identity");
-    start_instance_with_cert(alias, multicast_port, server_port, cert).await
+    start_instance_with_cert(alias, multicast_port, server_port, cert, app_id).await
 }
 
 /// Like [start_instance], but with a pre-generated identity, for tests that
@@ -131,6 +143,7 @@ async fn start_instance_with_cert(
     multicast_port: u16,
     server_port: u16,
     cert: localsend::crypto::cert::SelfSignedCert,
+    app_id: Option<&str>,
 ) -> Option<TestInstance> {
     let (event_tx, events) = mpsc::channel(32);
     let (stop_tx, stop_rx) = oneshot::channel();
@@ -156,6 +169,7 @@ async fn start_instance_with_cert(
                 private_key_pem: cert.private_key_pem,
             },
             timeout: discovery::DEFAULT_DISCOVERY_TIMEOUT,
+            app_id: app_id.map(str::to_string),
             event_tx: Some(event_tx),
         },
         stop_rx,
@@ -383,6 +397,7 @@ async fn test_discovery_works_without_multicast() {
                 private_key_pem: cert.private_key_pem,
             },
             timeout: discovery::DEFAULT_DISCOVERY_TIMEOUT,
+            app_id: None,
             event_tx: None,
         },
         stop_rx,
@@ -422,7 +437,7 @@ async fn test_announcement_is_answered_and_device_stored() {
     let (announcer_port, _server_stop) =
         start_register_server("Announcer", &announcer_cert.fingerprint, None).await;
     let Some(announcer) =
-        start_instance_with_cert("Announcer", multicast_port, announcer_port, announcer_cert).await
+        start_instance_with_cert("Announcer", multicast_port, announcer_port, announcer_cert, None).await
     else {
         return skip("no network interface available for multicast");
     };
@@ -451,5 +466,92 @@ async fn test_announcement_is_answered_and_device_stored() {
             .device_by_fingerprint(&receiver.fingerprint)
             .is_none(),
         "answering over HTTP must not make the receiver appear on the announcer's side"
+    );
+}
+
+/// Minimal HTTP endpoint imitating an official LocalSend register handler: it
+/// answers with a valid register response that carries no `appId`.
+async fn start_official_register_server(
+    alias: &str,
+    fingerprint: &str,
+) -> (u16, oneshot::Sender<()>) {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("Failed to bind fake LocalSend server");
+    let port = listener.local_addr().unwrap().port();
+    let (stop_tx, mut stop_rx) = oneshot::channel();
+    let body = format!(
+        r#"{{"alias":"{alias}","version":"2.2","deviceModel":"Phone","deviceType":"mobile","fingerprint":"{fingerprint}","download":false}}"#
+    );
+    tokio::spawn(async move {
+        loop {
+            tokio::select! {
+                _ = &mut stop_rx => break,
+                accepted = listener.accept() => {
+                    let Ok((mut stream, _)) = accepted else { continue };
+                    let mut buf = [0u8; 4096];
+                    let _ = stream.read(&mut buf).await;
+                    let response = format!(
+                        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                        body.len(),
+                        body
+                    );
+                    let _ = stream.write_all(response.as_bytes()).await;
+                    let _ = stream.shutdown().await;
+                }
+            }
+        }
+    });
+    (port, stop_tx)
+}
+
+#[tokio::test]
+async fn test_discovery_scoped_to_localrsync_ignores_official_localsend() {
+    let multicast_port = NEXT_MULTICAST_PORT.fetch_add(1, Ordering::Relaxed);
+    let (official_port, _official_stop) =
+        start_official_register_server("Official", "official-fingerprint").await;
+    let (localrsync_port, _localrsync_stop) =
+        start_register_server("Fork", "localrsync-fingerprint", None).await;
+
+    let Some(scoped) = start_instance_scoped(
+        "Scoped",
+        multicast_port,
+        announce_port(),
+        Some(localsend::model::discovery::LOCALRSYNC_APP_ID),
+    )
+    .await
+    else {
+        return skip("no network interface available for multicast");
+    };
+
+    // A LocalRsync peer identifies itself and is discovered.
+    let found = scoped
+        .handle
+        .discover("127.0.0.1", localrsync_port, ProtocolType::Http)
+        .await
+        .expect("Discovery failed");
+    assert!(found.is_some(), "a LocalRsync peer must be discovered");
+    assert!(
+        scoped
+            .handle
+            .device_by_fingerprint("localrsync-fingerprint")
+            .is_some()
+    );
+
+    // An official LocalSend peer answers without an app id and is ignored.
+    let found = scoped
+        .handle
+        .discover("127.0.0.1", official_port, ProtocolType::Http)
+        .await
+        .expect("Discovery failed");
+    assert!(
+        found.is_none(),
+        "an official LocalSend peer must not be discovered in LocalRsync scope"
+    );
+    assert!(
+        scoped
+            .handle
+            .device_by_fingerprint("official-fingerprint")
+            .is_none()
     );
 }

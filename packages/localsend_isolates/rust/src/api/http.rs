@@ -10,7 +10,9 @@ pub use localsend::http::dto::{
 pub use localsend::http::dto_v2::{
     SyncDiffV2, SyncFileInfoV2, SyncFolderInfoDtoV2, SyncManifestRequestV2,
 };
-use localsend::http::dto_v2::{SyncFolderInfoResultV2, SyncManifestResultV2};
+use localsend::http::dto_v2::{
+    SyncFolderInfoResultV2, SyncManifestResultV2, SyncSetFolderResultV2,
+};
 use localsend::model::discovery::ProtocolType;
 use localsend::util::error::ErrorChain;
 
@@ -195,6 +197,36 @@ impl RsHttpClient {
         Ok(match result {
             SyncFolderInfoResultV2::Info(info) => Some(info),
             SyncFolderInfoResultV2::NotConfigured => None,
+        })
+    }
+
+    /// Changes the sync folder of another device.
+    ///
+    /// POST /api/localsend/v2/sync/set-folder (LocalRsync extension).
+    ///
+    /// The destination validates the directory, creates it when missing,
+    /// applies it as its sync folder and returns the folder information.
+    pub async fn sync_set_folder(
+        &self,
+        protocol: ProtocolType,
+        ip: &str,
+        port: u16,
+        path: String,
+    ) -> Result<SyncFolderInfoDtoV2, RsHttpClientError> {
+        let result = self
+            .inner
+            .sync_set_folder(protocol, ip, port, &path)
+            .await
+            .map_err(RsHttpClientError::from)?;
+
+        Ok(match result {
+            SyncSetFolderResultV2::Updated(info) => info,
+            SyncSetFolderResultV2::Rejected { status, message } => {
+                return Err(RsHttpClientError::StatusCode {
+                    status,
+                    message: Some(message),
+                });
+            }
         })
     }
 

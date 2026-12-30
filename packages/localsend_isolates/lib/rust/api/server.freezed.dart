@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'server.dart';
@@ -9,6 +9,7 @@ part of 'server.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$RsServerEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'RsServerEvent()';
+    return 'RsServerEvent()';
 }
 
 
@@ -55,7 +56,7 @@ extension RsServerEventPatterns on RsServerEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RsServerEvent_Register value)?  register,TResult Function( RsServerEvent_PrepareUpload value)?  prepareUpload,TResult Function( RsServerEvent_FileUpload value)?  fileUpload,TResult Function( RsServerEvent_SessionEnd value)?  sessionEnd,TResult Function( RsServerEvent_PrepareUploadAborted value)?  prepareUploadAborted,TResult Function( RsServerEvent_CancelReceived value)?  cancelReceived,TResult Function( RsServerEvent_WebPrepareDownload value)?  webPrepareDownload,TResult Function( RsServerEvent_WebFileDownload value)?  webFileDownload,TResult Function( RsServerEvent_Show value)?  show_,TResult Function( RsServerEvent_ListenerFailed value)?  listenerFailed,TResult Function( RsServerEvent_SyncFolderInfoRequested value)?  syncFolderInfoRequested,TResult Function( RsServerEvent_SyncManifestRequested value)?  syncManifestRequested,TResult Function( RsServerEvent_SyncCommitRequested value)?  syncCommitRequested,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RsServerEvent_Register value)?  register,TResult Function( RsServerEvent_PrepareUpload value)?  prepareUpload,TResult Function( RsServerEvent_FileUpload value)?  fileUpload,TResult Function( RsServerEvent_SessionEnd value)?  sessionEnd,TResult Function( RsServerEvent_PrepareUploadAborted value)?  prepareUploadAborted,TResult Function( RsServerEvent_CancelReceived value)?  cancelReceived,TResult Function( RsServerEvent_WebPrepareDownload value)?  webPrepareDownload,TResult Function( RsServerEvent_WebFileDownload value)?  webFileDownload,TResult Function( RsServerEvent_Show value)?  show_,TResult Function( RsServerEvent_ListenerFailed value)?  listenerFailed,TResult Function( RsServerEvent_SyncFolderInfoRequested value)?  syncFolderInfoRequested,TResult Function( RsServerEvent_SyncSetFolderRequested value)?  syncSetFolderRequested,TResult Function( RsServerEvent_SyncManifestRequested value)?  syncManifestRequested,TResult Function( RsServerEvent_SyncCommitRequested value)?  syncCommitRequested,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case RsServerEvent_Register() when register != null:
@@ -69,7 +70,8 @@ return webPrepareDownload(_that);case RsServerEvent_WebFileDownload() when webFi
 return webFileDownload(_that);case RsServerEvent_Show() when show_ != null:
 return show_(_that);case RsServerEvent_ListenerFailed() when listenerFailed != null:
 return listenerFailed(_that);case RsServerEvent_SyncFolderInfoRequested() when syncFolderInfoRequested != null:
-return syncFolderInfoRequested(_that);case RsServerEvent_SyncManifestRequested() when syncManifestRequested != null:
+return syncFolderInfoRequested(_that);case RsServerEvent_SyncSetFolderRequested() when syncSetFolderRequested != null:
+return syncSetFolderRequested(_that);case RsServerEvent_SyncManifestRequested() when syncManifestRequested != null:
 return syncManifestRequested(_that);case RsServerEvent_SyncCommitRequested() when syncCommitRequested != null:
 return syncCommitRequested(_that);case _:
   return orElse();
@@ -89,7 +91,7 @@ return syncCommitRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RsServerEvent_Register value)  register,required TResult Function( RsServerEvent_PrepareUpload value)  prepareUpload,required TResult Function( RsServerEvent_FileUpload value)  fileUpload,required TResult Function( RsServerEvent_SessionEnd value)  sessionEnd,required TResult Function( RsServerEvent_PrepareUploadAborted value)  prepareUploadAborted,required TResult Function( RsServerEvent_CancelReceived value)  cancelReceived,required TResult Function( RsServerEvent_WebPrepareDownload value)  webPrepareDownload,required TResult Function( RsServerEvent_WebFileDownload value)  webFileDownload,required TResult Function( RsServerEvent_Show value)  show_,required TResult Function( RsServerEvent_ListenerFailed value)  listenerFailed,required TResult Function( RsServerEvent_SyncFolderInfoRequested value)  syncFolderInfoRequested,required TResult Function( RsServerEvent_SyncManifestRequested value)  syncManifestRequested,required TResult Function( RsServerEvent_SyncCommitRequested value)  syncCommitRequested,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RsServerEvent_Register value)  register,required TResult Function( RsServerEvent_PrepareUpload value)  prepareUpload,required TResult Function( RsServerEvent_FileUpload value)  fileUpload,required TResult Function( RsServerEvent_SessionEnd value)  sessionEnd,required TResult Function( RsServerEvent_PrepareUploadAborted value)  prepareUploadAborted,required TResult Function( RsServerEvent_CancelReceived value)  cancelReceived,required TResult Function( RsServerEvent_WebPrepareDownload value)  webPrepareDownload,required TResult Function( RsServerEvent_WebFileDownload value)  webFileDownload,required TResult Function( RsServerEvent_Show value)  show_,required TResult Function( RsServerEvent_ListenerFailed value)  listenerFailed,required TResult Function( RsServerEvent_SyncFolderInfoRequested value)  syncFolderInfoRequested,required TResult Function( RsServerEvent_SyncSetFolderRequested value)  syncSetFolderRequested,required TResult Function( RsServerEvent_SyncManifestRequested value)  syncManifestRequested,required TResult Function( RsServerEvent_SyncCommitRequested value)  syncCommitRequested,}){
 final _that = this;
 switch (_that) {
 case RsServerEvent_Register():
@@ -103,7 +105,8 @@ return webPrepareDownload(_that);case RsServerEvent_WebFileDownload():
 return webFileDownload(_that);case RsServerEvent_Show():
 return show_(_that);case RsServerEvent_ListenerFailed():
 return listenerFailed(_that);case RsServerEvent_SyncFolderInfoRequested():
-return syncFolderInfoRequested(_that);case RsServerEvent_SyncManifestRequested():
+return syncFolderInfoRequested(_that);case RsServerEvent_SyncSetFolderRequested():
+return syncSetFolderRequested(_that);case RsServerEvent_SyncManifestRequested():
 return syncManifestRequested(_that);case RsServerEvent_SyncCommitRequested():
 return syncCommitRequested(_that);}
 }
@@ -119,7 +122,7 @@ return syncCommitRequested(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RsServerEvent_Register value)?  register,TResult? Function( RsServerEvent_PrepareUpload value)?  prepareUpload,TResult? Function( RsServerEvent_FileUpload value)?  fileUpload,TResult? Function( RsServerEvent_SessionEnd value)?  sessionEnd,TResult? Function( RsServerEvent_PrepareUploadAborted value)?  prepareUploadAborted,TResult? Function( RsServerEvent_CancelReceived value)?  cancelReceived,TResult? Function( RsServerEvent_WebPrepareDownload value)?  webPrepareDownload,TResult? Function( RsServerEvent_WebFileDownload value)?  webFileDownload,TResult? Function( RsServerEvent_Show value)?  show_,TResult? Function( RsServerEvent_ListenerFailed value)?  listenerFailed,TResult? Function( RsServerEvent_SyncFolderInfoRequested value)?  syncFolderInfoRequested,TResult? Function( RsServerEvent_SyncManifestRequested value)?  syncManifestRequested,TResult? Function( RsServerEvent_SyncCommitRequested value)?  syncCommitRequested,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RsServerEvent_Register value)?  register,TResult? Function( RsServerEvent_PrepareUpload value)?  prepareUpload,TResult? Function( RsServerEvent_FileUpload value)?  fileUpload,TResult? Function( RsServerEvent_SessionEnd value)?  sessionEnd,TResult? Function( RsServerEvent_PrepareUploadAborted value)?  prepareUploadAborted,TResult? Function( RsServerEvent_CancelReceived value)?  cancelReceived,TResult? Function( RsServerEvent_WebPrepareDownload value)?  webPrepareDownload,TResult? Function( RsServerEvent_WebFileDownload value)?  webFileDownload,TResult? Function( RsServerEvent_Show value)?  show_,TResult? Function( RsServerEvent_ListenerFailed value)?  listenerFailed,TResult? Function( RsServerEvent_SyncFolderInfoRequested value)?  syncFolderInfoRequested,TResult? Function( RsServerEvent_SyncSetFolderRequested value)?  syncSetFolderRequested,TResult? Function( RsServerEvent_SyncManifestRequested value)?  syncManifestRequested,TResult? Function( RsServerEvent_SyncCommitRequested value)?  syncCommitRequested,}){
 final _that = this;
 switch (_that) {
 case RsServerEvent_Register() when register != null:
@@ -133,7 +136,8 @@ return webPrepareDownload(_that);case RsServerEvent_WebFileDownload() when webFi
 return webFileDownload(_that);case RsServerEvent_Show() when show_ != null:
 return show_(_that);case RsServerEvent_ListenerFailed() when listenerFailed != null:
 return listenerFailed(_that);case RsServerEvent_SyncFolderInfoRequested() when syncFolderInfoRequested != null:
-return syncFolderInfoRequested(_that);case RsServerEvent_SyncManifestRequested() when syncManifestRequested != null:
+return syncFolderInfoRequested(_that);case RsServerEvent_SyncSetFolderRequested() when syncSetFolderRequested != null:
+return syncSetFolderRequested(_that);case RsServerEvent_SyncManifestRequested() when syncManifestRequested != null:
 return syncManifestRequested(_that);case RsServerEvent_SyncCommitRequested() when syncCommitRequested != null:
 return syncCommitRequested(_that);case _:
   return null;
@@ -152,7 +156,7 @@ return syncCommitRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String ip,  RegisterDtoV2 info)?  register,TResult Function( String sessionId,  String ip,  RegisterDtoV2 info,  String? certFingerprint,  Map<String, FileDto> files)?  prepareUpload,TResult Function( String sessionId,  String fileId,  FileDto file)?  fileUpload,TResult Function( String sessionId,  SessionEndReasonV2 reason)?  sessionEnd,TResult Function( String sessionId)?  prepareUploadAborted,TResult Function( String ip,  String sessionId)?  cancelReceived,TResult Function( String ip,  String sessionId,  String? userAgent)?  webPrepareDownload,TResult Function( String sessionId,  String fileId,  FileDto file)?  webFileDownload,TResult Function( List<String> args)?  show_,TResult Function( String error)?  listenerFailed,TResult Function( String ip,  String? certFingerprint)?  syncFolderInfoRequested,TResult Function( String ip,  String? certFingerprint,  SyncManifestRequestV2 manifest,  String sessionId)?  syncManifestRequested,TResult Function( String ip,  String sessionId,  List<String> deleteRemote,  List<String> deleteDirs)?  syncCommitRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String ip,  RegisterDtoV2 info)?  register,TResult Function( String sessionId,  String ip,  RegisterDtoV2 info,  String? certFingerprint,  Map<String, FileDto> files)?  prepareUpload,TResult Function( String sessionId,  String fileId,  FileDto file)?  fileUpload,TResult Function( String sessionId,  SessionEndReasonV2 reason)?  sessionEnd,TResult Function( String sessionId)?  prepareUploadAborted,TResult Function( String ip,  String sessionId)?  cancelReceived,TResult Function( String ip,  String sessionId,  String? userAgent)?  webPrepareDownload,TResult Function( String sessionId,  String fileId,  FileDto file)?  webFileDownload,TResult Function( List<String> args)?  show_,TResult Function( String error)?  listenerFailed,TResult Function( String ip,  String? certFingerprint)?  syncFolderInfoRequested,TResult Function( String ip,  String? certFingerprint,  String path,  String requestId)?  syncSetFolderRequested,TResult Function( String ip,  String? certFingerprint,  SyncManifestRequestV2 manifest,  String sessionId)?  syncManifestRequested,TResult Function( String ip,  String sessionId,  List<String> deleteRemote,  List<String> deleteDirs)?  syncCommitRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case RsServerEvent_Register() when register != null:
 return register(_that.ip,_that.info);case RsServerEvent_PrepareUpload() when prepareUpload != null:
@@ -165,7 +169,8 @@ return webPrepareDownload(_that.ip,_that.sessionId,_that.userAgent);case RsServe
 return webFileDownload(_that.sessionId,_that.fileId,_that.file);case RsServerEvent_Show() when show_ != null:
 return show_(_that.args);case RsServerEvent_ListenerFailed() when listenerFailed != null:
 return listenerFailed(_that.error);case RsServerEvent_SyncFolderInfoRequested() when syncFolderInfoRequested != null:
-return syncFolderInfoRequested(_that.ip,_that.certFingerprint);case RsServerEvent_SyncManifestRequested() when syncManifestRequested != null:
+return syncFolderInfoRequested(_that.ip,_that.certFingerprint);case RsServerEvent_SyncSetFolderRequested() when syncSetFolderRequested != null:
+return syncSetFolderRequested(_that.ip,_that.certFingerprint,_that.path,_that.requestId);case RsServerEvent_SyncManifestRequested() when syncManifestRequested != null:
 return syncManifestRequested(_that.ip,_that.certFingerprint,_that.manifest,_that.sessionId);case RsServerEvent_SyncCommitRequested() when syncCommitRequested != null:
 return syncCommitRequested(_that.ip,_that.sessionId,_that.deleteRemote,_that.deleteDirs);case _:
   return orElse();
@@ -185,7 +190,7 @@ return syncCommitRequested(_that.ip,_that.sessionId,_that.deleteRemote,_that.del
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String ip,  RegisterDtoV2 info)  register,required TResult Function( String sessionId,  String ip,  RegisterDtoV2 info,  String? certFingerprint,  Map<String, FileDto> files)  prepareUpload,required TResult Function( String sessionId,  String fileId,  FileDto file)  fileUpload,required TResult Function( String sessionId,  SessionEndReasonV2 reason)  sessionEnd,required TResult Function( String sessionId)  prepareUploadAborted,required TResult Function( String ip,  String sessionId)  cancelReceived,required TResult Function( String ip,  String sessionId,  String? userAgent)  webPrepareDownload,required TResult Function( String sessionId,  String fileId,  FileDto file)  webFileDownload,required TResult Function( List<String> args)  show_,required TResult Function( String error)  listenerFailed,required TResult Function( String ip,  String? certFingerprint)  syncFolderInfoRequested,required TResult Function( String ip,  String? certFingerprint,  SyncManifestRequestV2 manifest,  String sessionId)  syncManifestRequested,required TResult Function( String ip,  String sessionId,  List<String> deleteRemote,  List<String> deleteDirs)  syncCommitRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String ip,  RegisterDtoV2 info)  register,required TResult Function( String sessionId,  String ip,  RegisterDtoV2 info,  String? certFingerprint,  Map<String, FileDto> files)  prepareUpload,required TResult Function( String sessionId,  String fileId,  FileDto file)  fileUpload,required TResult Function( String sessionId,  SessionEndReasonV2 reason)  sessionEnd,required TResult Function( String sessionId)  prepareUploadAborted,required TResult Function( String ip,  String sessionId)  cancelReceived,required TResult Function( String ip,  String sessionId,  String? userAgent)  webPrepareDownload,required TResult Function( String sessionId,  String fileId,  FileDto file)  webFileDownload,required TResult Function( List<String> args)  show_,required TResult Function( String error)  listenerFailed,required TResult Function( String ip,  String? certFingerprint)  syncFolderInfoRequested,required TResult Function( String ip,  String? certFingerprint,  String path,  String requestId)  syncSetFolderRequested,required TResult Function( String ip,  String? certFingerprint,  SyncManifestRequestV2 manifest,  String sessionId)  syncManifestRequested,required TResult Function( String ip,  String sessionId,  List<String> deleteRemote,  List<String> deleteDirs)  syncCommitRequested,}) {final _that = this;
 switch (_that) {
 case RsServerEvent_Register():
 return register(_that.ip,_that.info);case RsServerEvent_PrepareUpload():
@@ -198,7 +203,8 @@ return webPrepareDownload(_that.ip,_that.sessionId,_that.userAgent);case RsServe
 return webFileDownload(_that.sessionId,_that.fileId,_that.file);case RsServerEvent_Show():
 return show_(_that.args);case RsServerEvent_ListenerFailed():
 return listenerFailed(_that.error);case RsServerEvent_SyncFolderInfoRequested():
-return syncFolderInfoRequested(_that.ip,_that.certFingerprint);case RsServerEvent_SyncManifestRequested():
+return syncFolderInfoRequested(_that.ip,_that.certFingerprint);case RsServerEvent_SyncSetFolderRequested():
+return syncSetFolderRequested(_that.ip,_that.certFingerprint,_that.path,_that.requestId);case RsServerEvent_SyncManifestRequested():
 return syncManifestRequested(_that.ip,_that.certFingerprint,_that.manifest,_that.sessionId);case RsServerEvent_SyncCommitRequested():
 return syncCommitRequested(_that.ip,_that.sessionId,_that.deleteRemote,_that.deleteDirs);}
 }
@@ -214,7 +220,7 @@ return syncCommitRequested(_that.ip,_that.sessionId,_that.deleteRemote,_that.del
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String ip,  RegisterDtoV2 info)?  register,TResult? Function( String sessionId,  String ip,  RegisterDtoV2 info,  String? certFingerprint,  Map<String, FileDto> files)?  prepareUpload,TResult? Function( String sessionId,  String fileId,  FileDto file)?  fileUpload,TResult? Function( String sessionId,  SessionEndReasonV2 reason)?  sessionEnd,TResult? Function( String sessionId)?  prepareUploadAborted,TResult? Function( String ip,  String sessionId)?  cancelReceived,TResult? Function( String ip,  String sessionId,  String? userAgent)?  webPrepareDownload,TResult? Function( String sessionId,  String fileId,  FileDto file)?  webFileDownload,TResult? Function( List<String> args)?  show_,TResult? Function( String error)?  listenerFailed,TResult? Function( String ip,  String? certFingerprint)?  syncFolderInfoRequested,TResult? Function( String ip,  String? certFingerprint,  SyncManifestRequestV2 manifest,  String sessionId)?  syncManifestRequested,TResult? Function( String ip,  String sessionId,  List<String> deleteRemote,  List<String> deleteDirs)?  syncCommitRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String ip,  RegisterDtoV2 info)?  register,TResult? Function( String sessionId,  String ip,  RegisterDtoV2 info,  String? certFingerprint,  Map<String, FileDto> files)?  prepareUpload,TResult? Function( String sessionId,  String fileId,  FileDto file)?  fileUpload,TResult? Function( String sessionId,  SessionEndReasonV2 reason)?  sessionEnd,TResult? Function( String sessionId)?  prepareUploadAborted,TResult? Function( String ip,  String sessionId)?  cancelReceived,TResult? Function( String ip,  String sessionId,  String? userAgent)?  webPrepareDownload,TResult? Function( String sessionId,  String fileId,  FileDto file)?  webFileDownload,TResult? Function( List<String> args)?  show_,TResult? Function( String error)?  listenerFailed,TResult? Function( String ip,  String? certFingerprint)?  syncFolderInfoRequested,TResult? Function( String ip,  String? certFingerprint,  String path,  String requestId)?  syncSetFolderRequested,TResult? Function( String ip,  String? certFingerprint,  SyncManifestRequestV2 manifest,  String sessionId)?  syncManifestRequested,TResult? Function( String ip,  String sessionId,  List<String> deleteRemote,  List<String> deleteDirs)?  syncCommitRequested,}) {final _that = this;
 switch (_that) {
 case RsServerEvent_Register() when register != null:
 return register(_that.ip,_that.info);case RsServerEvent_PrepareUpload() when prepareUpload != null:
@@ -227,7 +233,8 @@ return webPrepareDownload(_that.ip,_that.sessionId,_that.userAgent);case RsServe
 return webFileDownload(_that.sessionId,_that.fileId,_that.file);case RsServerEvent_Show() when show_ != null:
 return show_(_that.args);case RsServerEvent_ListenerFailed() when listenerFailed != null:
 return listenerFailed(_that.error);case RsServerEvent_SyncFolderInfoRequested() when syncFolderInfoRequested != null:
-return syncFolderInfoRequested(_that.ip,_that.certFingerprint);case RsServerEvent_SyncManifestRequested() when syncManifestRequested != null:
+return syncFolderInfoRequested(_that.ip,_that.certFingerprint);case RsServerEvent_SyncSetFolderRequested() when syncSetFolderRequested != null:
+return syncSetFolderRequested(_that.ip,_that.certFingerprint,_that.path,_that.requestId);case RsServerEvent_SyncManifestRequested() when syncManifestRequested != null:
 return syncManifestRequested(_that.ip,_that.certFingerprint,_that.manifest,_that.sessionId);case RsServerEvent_SyncCommitRequested() when syncCommitRequested != null:
 return syncCommitRequested(_that.ip,_that.sessionId,_that.deleteRemote,_that.deleteDirs);case _:
   return null;
@@ -257,16 +264,18 @@ $RsServerEvent_RegisterCopyWith<RsServerEvent_Register> get copyWith => _$RsServ
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_Register&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.info, info) || other.info == info));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_Register&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.info, info) || other.info == info));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,ip,info);
+int get hashCode {
+    return Object.hash(runtimeType,ip,info);
+}
 
 @override
 String toString() {
-  return 'RsServerEvent.register(ip: $ip, info: $info)';
+    return 'RsServerEvent.register(ip: $ip, info: $info)';
 }
 
 
@@ -309,7 +318,7 @@ as RegisterDtoV2,
 
 
 class RsServerEvent_PrepareUpload extends RsServerEvent {
-  const RsServerEvent_PrepareUpload({required this.sessionId, required this.ip, required this.info, this.certFingerprint, required final  Map<String, FileDto> files}): _files = files,super._();
+  const RsServerEvent_PrepareUpload({required this.sessionId, required this.ip, required this.info, this.certFingerprint, required  Map<String, FileDto> files}): _files = files,super._();
   
 
 /// The session ID the upload session will have when the request is accepted.
@@ -339,16 +348,18 @@ $RsServerEvent_PrepareUploadCopyWith<RsServerEvent_PrepareUpload> get copyWith =
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_PrepareUpload&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.info, info) || other.info == info)&&(identical(other.certFingerprint, certFingerprint) || other.certFingerprint == certFingerprint)&&const DeepCollectionEquality().equals(other._files, _files));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_PrepareUpload&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.info, info) || other.info == info)&&(identical(other.certFingerprint, certFingerprint) || other.certFingerprint == certFingerprint)&&const DeepCollectionEquality().equals(other.files, _files));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sessionId,ip,info,certFingerprint,const DeepCollectionEquality().hash(_files));
+int get hashCode {
+    return Object.hash(runtimeType,sessionId,ip,info,certFingerprint,const DeepCollectionEquality().hash(_files));
+}
 
 @override
 String toString() {
-  return 'RsServerEvent.prepareUpload(sessionId: $sessionId, ip: $ip, info: $info, certFingerprint: $certFingerprint, files: $files)';
+    return 'RsServerEvent.prepareUpload(sessionId: $sessionId, ip: $ip, info: $info, certFingerprint: $certFingerprint, files: $files)';
 }
 
 
@@ -411,16 +422,18 @@ $RsServerEvent_FileUploadCopyWith<RsServerEvent_FileUpload> get copyWith => _$Rs
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_FileUpload&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.fileId, fileId) || other.fileId == fileId)&&(identical(other.file, file) || other.file == file));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_FileUpload&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.fileId, fileId) || other.fileId == fileId)&&(identical(other.file, file) || other.file == file));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sessionId,fileId,file);
+int get hashCode {
+    return Object.hash(runtimeType,sessionId,fileId,file);
+}
 
 @override
 String toString() {
-  return 'RsServerEvent.fileUpload(sessionId: $sessionId, fileId: $fileId, file: $file)';
+    return 'RsServerEvent.fileUpload(sessionId: $sessionId, fileId: $fileId, file: $file)';
 }
 
 
@@ -480,16 +493,18 @@ $RsServerEvent_SessionEndCopyWith<RsServerEvent_SessionEnd> get copyWith => _$Rs
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_SessionEnd&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.reason, reason) || other.reason == reason));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_SessionEnd&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.reason, reason) || other.reason == reason));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sessionId,reason);
+int get hashCode {
+    return Object.hash(runtimeType,sessionId,reason);
+}
 
 @override
 String toString() {
-  return 'RsServerEvent.sessionEnd(sessionId: $sessionId, reason: $reason)';
+    return 'RsServerEvent.sessionEnd(sessionId: $sessionId, reason: $reason)';
 }
 
 
@@ -547,16 +562,18 @@ $RsServerEvent_PrepareUploadAbortedCopyWith<RsServerEvent_PrepareUploadAborted> 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_PrepareUploadAborted&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_PrepareUploadAborted&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sessionId);
+int get hashCode {
+    return Object.hash(runtimeType,sessionId);
+}
 
 @override
 String toString() {
-  return 'RsServerEvent.prepareUploadAborted(sessionId: $sessionId)';
+    return 'RsServerEvent.prepareUploadAborted(sessionId: $sessionId)';
 }
 
 
@@ -614,16 +631,18 @@ $RsServerEvent_CancelReceivedCopyWith<RsServerEvent_CancelReceived> get copyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_CancelReceived&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_CancelReceived&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,ip,sessionId);
+int get hashCode {
+    return Object.hash(runtimeType,ip,sessionId);
+}
 
 @override
 String toString() {
-  return 'RsServerEvent.cancelReceived(ip: $ip, sessionId: $sessionId)';
+    return 'RsServerEvent.cancelReceived(ip: $ip, sessionId: $sessionId)';
 }
 
 
@@ -683,16 +702,18 @@ $RsServerEvent_WebPrepareDownloadCopyWith<RsServerEvent_WebPrepareDownload> get 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_WebPrepareDownload&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.userAgent, userAgent) || other.userAgent == userAgent));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_WebPrepareDownload&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.userAgent, userAgent) || other.userAgent == userAgent));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,ip,sessionId,userAgent);
+int get hashCode {
+    return Object.hash(runtimeType,ip,sessionId,userAgent);
+}
 
 @override
 String toString() {
-  return 'RsServerEvent.webPrepareDownload(ip: $ip, sessionId: $sessionId, userAgent: $userAgent)';
+    return 'RsServerEvent.webPrepareDownload(ip: $ip, sessionId: $sessionId, userAgent: $userAgent)';
 }
 
 
@@ -753,16 +774,18 @@ $RsServerEvent_WebFileDownloadCopyWith<RsServerEvent_WebFileDownload> get copyWi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_WebFileDownload&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.fileId, fileId) || other.fileId == fileId)&&(identical(other.file, file) || other.file == file));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_WebFileDownload&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.fileId, fileId) || other.fileId == fileId)&&(identical(other.file, file) || other.file == file));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sessionId,fileId,file);
+int get hashCode {
+    return Object.hash(runtimeType,sessionId,fileId,file);
+}
 
 @override
 String toString() {
-  return 'RsServerEvent.webFileDownload(sessionId: $sessionId, fileId: $fileId, file: $file)';
+    return 'RsServerEvent.webFileDownload(sessionId: $sessionId, fileId: $fileId, file: $file)';
 }
 
 
@@ -806,7 +829,7 @@ as FileDto,
 
 
 class RsServerEvent_Show extends RsServerEvent {
-  const RsServerEvent_Show({required final  List<String> args}): _args = args,super._();
+  const RsServerEvent_Show({required  List<String> args}): _args = args,super._();
   
 
 /// Command-line arguments forwarded by the other application instance.
@@ -829,16 +852,18 @@ $RsServerEvent_ShowCopyWith<RsServerEvent_Show> get copyWith => _$RsServerEvent_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_Show&&const DeepCollectionEquality().equals(other._args, _args));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_Show&&const DeepCollectionEquality().equals(other.args, _args));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_args));
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_args));
+}
 
 @override
 String toString() {
-  return 'RsServerEvent.show_(args: $args)';
+    return 'RsServerEvent.show_(args: $args)';
 }
 
 
@@ -896,16 +921,18 @@ $RsServerEvent_ListenerFailedCopyWith<RsServerEvent_ListenerFailed> get copyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_ListenerFailed&&(identical(other.error, error) || other.error == error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_ListenerFailed&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,error);
+int get hashCode {
+    return Object.hash(runtimeType,error);
+}
 
 @override
 String toString() {
-  return 'RsServerEvent.listenerFailed(error: $error)';
+    return 'RsServerEvent.listenerFailed(error: $error)';
 }
 
 
@@ -967,16 +994,18 @@ $RsServerEvent_SyncFolderInfoRequestedCopyWith<RsServerEvent_SyncFolderInfoReque
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_SyncFolderInfoRequested&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.certFingerprint, certFingerprint) || other.certFingerprint == certFingerprint));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_SyncFolderInfoRequested&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.certFingerprint, certFingerprint) || other.certFingerprint == certFingerprint));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,ip,certFingerprint);
+int get hashCode {
+    return Object.hash(runtimeType,ip,certFingerprint);
+}
 
 @override
 String toString() {
-  return 'RsServerEvent.syncFolderInfoRequested(ip: $ip, certFingerprint: $certFingerprint)';
+    return 'RsServerEvent.syncFolderInfoRequested(ip: $ip, certFingerprint: $certFingerprint)';
 }
 
 
@@ -1018,6 +1047,85 @@ as String?,
 /// @nodoc
 
 
+class RsServerEvent_SyncSetFolderRequested extends RsServerEvent {
+  const RsServerEvent_SyncSetFolderRequested({required this.ip, this.certFingerprint, required this.path, required this.requestId}): super._();
+  
+
+/// The IP address of the requesting device.
+ final  String ip;
+/// The SHA-256 fingerprint (uppercase hex) of the requester's client
+/// certificate verified during the mTLS handshake.
+ final  String? certFingerprint;
+/// The absolute path requested as the new sync folder.
+ final  String path;
+/// Identifies the pending request when it is answered.
+ final  String requestId;
+
+/// Create a copy of RsServerEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RsServerEvent_SyncSetFolderRequestedCopyWith<RsServerEvent_SyncSetFolderRequested> get copyWith => _$RsServerEvent_SyncSetFolderRequestedCopyWithImpl<RsServerEvent_SyncSetFolderRequested>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_SyncSetFolderRequested&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.certFingerprint, certFingerprint) || other.certFingerprint == certFingerprint)&&(identical(other.path, path) || other.path == path)&&(identical(other.requestId, requestId) || other.requestId == requestId));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,ip,certFingerprint,path,requestId);
+}
+
+@override
+String toString() {
+    return 'RsServerEvent.syncSetFolderRequested(ip: $ip, certFingerprint: $certFingerprint, path: $path, requestId: $requestId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RsServerEvent_SyncSetFolderRequestedCopyWith<$Res> implements $RsServerEventCopyWith<$Res> {
+  factory $RsServerEvent_SyncSetFolderRequestedCopyWith(RsServerEvent_SyncSetFolderRequested value, $Res Function(RsServerEvent_SyncSetFolderRequested) _then) = _$RsServerEvent_SyncSetFolderRequestedCopyWithImpl;
+@useResult
+$Res call({
+ String ip, String? certFingerprint, String path, String requestId
+});
+
+
+
+
+}
+/// @nodoc
+class _$RsServerEvent_SyncSetFolderRequestedCopyWithImpl<$Res>
+    implements $RsServerEvent_SyncSetFolderRequestedCopyWith<$Res> {
+  _$RsServerEvent_SyncSetFolderRequestedCopyWithImpl(this._self, this._then);
+
+  final RsServerEvent_SyncSetFolderRequested _self;
+  final $Res Function(RsServerEvent_SyncSetFolderRequested) _then;
+
+/// Create a copy of RsServerEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? ip = null,Object? certFingerprint = freezed,Object? path = null,Object? requestId = null,}) {
+  return _then(RsServerEvent_SyncSetFolderRequested(
+ip: null == ip ? _self.ip : ip // ignore: cast_nullable_to_non_nullable
+as String,certFingerprint: freezed == certFingerprint ? _self.certFingerprint : certFingerprint // ignore: cast_nullable_to_non_nullable
+as String?,path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
+as String,requestId: null == requestId ? _self.requestId : requestId // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
 class RsServerEvent_SyncManifestRequested extends RsServerEvent {
   const RsServerEvent_SyncManifestRequested({required this.ip, this.certFingerprint, required this.manifest, required this.sessionId}): super._();
   
@@ -1043,16 +1151,18 @@ $RsServerEvent_SyncManifestRequestedCopyWith<RsServerEvent_SyncManifestRequested
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_SyncManifestRequested&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.certFingerprint, certFingerprint) || other.certFingerprint == certFingerprint)&&(identical(other.manifest, manifest) || other.manifest == manifest)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_SyncManifestRequested&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.certFingerprint, certFingerprint) || other.certFingerprint == certFingerprint)&&(identical(other.manifest, manifest) || other.manifest == manifest)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,ip,certFingerprint,manifest,sessionId);
+int get hashCode {
+    return Object.hash(runtimeType,ip,certFingerprint,manifest,sessionId);
+}
 
 @override
 String toString() {
-  return 'RsServerEvent.syncManifestRequested(ip: $ip, certFingerprint: $certFingerprint, manifest: $manifest, sessionId: $sessionId)';
+    return 'RsServerEvent.syncManifestRequested(ip: $ip, certFingerprint: $certFingerprint, manifest: $manifest, sessionId: $sessionId)';
 }
 
 
@@ -1097,7 +1207,7 @@ as String,
 
 
 class RsServerEvent_SyncCommitRequested extends RsServerEvent {
-  const RsServerEvent_SyncCommitRequested({required this.ip, required this.sessionId, required final  List<String> deleteRemote, required final  List<String> deleteDirs}): _deleteRemote = deleteRemote,_deleteDirs = deleteDirs,super._();
+  const RsServerEvent_SyncCommitRequested({required this.ip, required this.sessionId, required  List<String> deleteRemote, required  List<String> deleteDirs}): _deleteRemote = deleteRemote,_deleteDirs = deleteDirs,super._();
   
 
 /// The IP address of the initiator.
@@ -1133,16 +1243,18 @@ $RsServerEvent_SyncCommitRequestedCopyWith<RsServerEvent_SyncCommitRequested> ge
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_SyncCommitRequested&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&const DeepCollectionEquality().equals(other._deleteRemote, _deleteRemote)&&const DeepCollectionEquality().equals(other._deleteDirs, _deleteDirs));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_SyncCommitRequested&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&const DeepCollectionEquality().equals(other.deleteRemote, _deleteRemote)&&const DeepCollectionEquality().equals(other.deleteDirs, _deleteDirs));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,ip,sessionId,const DeepCollectionEquality().hash(_deleteRemote),const DeepCollectionEquality().hash(_deleteDirs));
+int get hashCode {
+    return Object.hash(runtimeType,ip,sessionId,const DeepCollectionEquality().hash(_deleteRemote),const DeepCollectionEquality().hash(_deleteDirs));
+}
 
 @override
 String toString() {
-  return 'RsServerEvent.syncCommitRequested(ip: $ip, sessionId: $sessionId, deleteRemote: $deleteRemote, deleteDirs: $deleteDirs)';
+    return 'RsServerEvent.syncCommitRequested(ip: $ip, sessionId: $sessionId, deleteRemote: $deleteRemote, deleteDirs: $deleteDirs)';
 }
 
 
@@ -1192,7 +1304,7 @@ mixin _$RsSyncManifestDecision {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsSyncManifestDecision);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsSyncManifestDecision);
 }
 
 
@@ -1201,7 +1313,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'RsSyncManifestDecision()';
+    return 'RsSyncManifestDecision()';
 }
 
 
@@ -1362,16 +1474,18 @@ $RsSyncManifestDecision_ApplyCopyWith<RsSyncManifestDecision_Apply> get copyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsSyncManifestDecision_Apply&&(identical(other.field0, field0) || other.field0 == field0));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsSyncManifestDecision_Apply&&(identical(other.field0, field0) || other.field0 == field0));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,field0);
+int get hashCode {
+    return Object.hash(runtimeType,field0);
+}
 
 @override
 String toString() {
-  return 'RsSyncManifestDecision.apply(field0: $field0)';
+    return 'RsSyncManifestDecision.apply(field0: $field0)';
 }
 
 
@@ -1429,16 +1543,18 @@ $RsSyncManifestDecision_RejectCopyWith<RsSyncManifestDecision_Reject> get copyWi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsSyncManifestDecision_Reject&&(identical(other.status, status) || other.status == status)&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsSyncManifestDecision_Reject&&(identical(other.status, status) || other.status == status)&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,message);
+int get hashCode {
+    return Object.hash(runtimeType,status,message);
+}
 
 @override
 String toString() {
-  return 'RsSyncManifestDecision.reject(status: $status, message: $message)';
+    return 'RsSyncManifestDecision.reject(status: $status, message: $message)';
 }
 
 
@@ -1478,7 +1594,7 @@ as String,
 }
 
 /// @nodoc
-mixin _$WebMode {
+mixin _$RsSyncSetFolderDecision {
 
 
 
@@ -1486,7 +1602,7 @@ mixin _$WebMode {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WebMode);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsSyncSetFolderDecision);
 }
 
 
@@ -1495,7 +1611,305 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'WebMode()';
+    return 'RsSyncSetFolderDecision()';
+}
+
+
+}
+
+/// @nodoc
+class $RsSyncSetFolderDecisionCopyWith<$Res>  {
+$RsSyncSetFolderDecisionCopyWith(RsSyncSetFolderDecision _, $Res Function(RsSyncSetFolderDecision) __);
+}
+
+
+/// Adds pattern-matching-related methods to [RsSyncSetFolderDecision].
+extension RsSyncSetFolderDecisionPatterns on RsSyncSetFolderDecision {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RsSyncSetFolderDecision_Accept value)?  accept,TResult Function( RsSyncSetFolderDecision_Reject value)?  reject,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case RsSyncSetFolderDecision_Accept() when accept != null:
+return accept(_that);case RsSyncSetFolderDecision_Reject() when reject != null:
+return reject(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RsSyncSetFolderDecision_Accept value)  accept,required TResult Function( RsSyncSetFolderDecision_Reject value)  reject,}){
+final _that = this;
+switch (_that) {
+case RsSyncSetFolderDecision_Accept():
+return accept(_that);case RsSyncSetFolderDecision_Reject():
+return reject(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RsSyncSetFolderDecision_Accept value)?  accept,TResult? Function( RsSyncSetFolderDecision_Reject value)?  reject,}){
+final _that = this;
+switch (_that) {
+case RsSyncSetFolderDecision_Accept() when accept != null:
+return accept(_that);case RsSyncSetFolderDecision_Reject() when reject != null:
+return reject(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( SyncFolderInfoDtoV2 field0)?  accept,TResult Function( int status,  String message)?  reject,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case RsSyncSetFolderDecision_Accept() when accept != null:
+return accept(_that.field0);case RsSyncSetFolderDecision_Reject() when reject != null:
+return reject(_that.status,_that.message);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( SyncFolderInfoDtoV2 field0)  accept,required TResult Function( int status,  String message)  reject,}) {final _that = this;
+switch (_that) {
+case RsSyncSetFolderDecision_Accept():
+return accept(_that.field0);case RsSyncSetFolderDecision_Reject():
+return reject(_that.status,_that.message);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( SyncFolderInfoDtoV2 field0)?  accept,TResult? Function( int status,  String message)?  reject,}) {final _that = this;
+switch (_that) {
+case RsSyncSetFolderDecision_Accept() when accept != null:
+return accept(_that.field0);case RsSyncSetFolderDecision_Reject() when reject != null:
+return reject(_that.status,_that.message);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class RsSyncSetFolderDecision_Accept extends RsSyncSetFolderDecision {
+  const RsSyncSetFolderDecision_Accept(this.field0): super._();
+  
+
+ final  SyncFolderInfoDtoV2 field0;
+
+/// Create a copy of RsSyncSetFolderDecision
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RsSyncSetFolderDecision_AcceptCopyWith<RsSyncSetFolderDecision_Accept> get copyWith => _$RsSyncSetFolderDecision_AcceptCopyWithImpl<RsSyncSetFolderDecision_Accept>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsSyncSetFolderDecision_Accept&&(identical(other.field0, field0) || other.field0 == field0));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,field0);
+}
+
+@override
+String toString() {
+    return 'RsSyncSetFolderDecision.accept(field0: $field0)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RsSyncSetFolderDecision_AcceptCopyWith<$Res> implements $RsSyncSetFolderDecisionCopyWith<$Res> {
+  factory $RsSyncSetFolderDecision_AcceptCopyWith(RsSyncSetFolderDecision_Accept value, $Res Function(RsSyncSetFolderDecision_Accept) _then) = _$RsSyncSetFolderDecision_AcceptCopyWithImpl;
+@useResult
+$Res call({
+ SyncFolderInfoDtoV2 field0
+});
+
+
+
+
+}
+/// @nodoc
+class _$RsSyncSetFolderDecision_AcceptCopyWithImpl<$Res>
+    implements $RsSyncSetFolderDecision_AcceptCopyWith<$Res> {
+  _$RsSyncSetFolderDecision_AcceptCopyWithImpl(this._self, this._then);
+
+  final RsSyncSetFolderDecision_Accept _self;
+  final $Res Function(RsSyncSetFolderDecision_Accept) _then;
+
+/// Create a copy of RsSyncSetFolderDecision
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? field0 = null,}) {
+  return _then(RsSyncSetFolderDecision_Accept(
+null == field0 ? _self.field0 : field0 // ignore: cast_nullable_to_non_nullable
+as SyncFolderInfoDtoV2,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class RsSyncSetFolderDecision_Reject extends RsSyncSetFolderDecision {
+  const RsSyncSetFolderDecision_Reject({required this.status, required this.message}): super._();
+  
+
+ final  int status;
+ final  String message;
+
+/// Create a copy of RsSyncSetFolderDecision
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RsSyncSetFolderDecision_RejectCopyWith<RsSyncSetFolderDecision_Reject> get copyWith => _$RsSyncSetFolderDecision_RejectCopyWithImpl<RsSyncSetFolderDecision_Reject>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RsSyncSetFolderDecision_Reject&&(identical(other.status, status) || other.status == status)&&(identical(other.message, message) || other.message == message));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,status,message);
+}
+
+@override
+String toString() {
+    return 'RsSyncSetFolderDecision.reject(status: $status, message: $message)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RsSyncSetFolderDecision_RejectCopyWith<$Res> implements $RsSyncSetFolderDecisionCopyWith<$Res> {
+  factory $RsSyncSetFolderDecision_RejectCopyWith(RsSyncSetFolderDecision_Reject value, $Res Function(RsSyncSetFolderDecision_Reject) _then) = _$RsSyncSetFolderDecision_RejectCopyWithImpl;
+@useResult
+$Res call({
+ int status, String message
+});
+
+
+
+
+}
+/// @nodoc
+class _$RsSyncSetFolderDecision_RejectCopyWithImpl<$Res>
+    implements $RsSyncSetFolderDecision_RejectCopyWith<$Res> {
+  _$RsSyncSetFolderDecision_RejectCopyWithImpl(this._self, this._then);
+
+  final RsSyncSetFolderDecision_Reject _self;
+  final $Res Function(RsSyncSetFolderDecision_Reject) _then;
+
+/// Create a copy of RsSyncSetFolderDecision
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? status = null,Object? message = null,}) {
+  return _then(RsSyncSetFolderDecision_Reject(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as int,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+mixin _$WebMode {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is WebMode);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'WebMode()';
 }
 
 
@@ -1657,7 +2071,7 @@ class WebMode_Disabled extends WebMode {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WebMode_Disabled);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is WebMode_Disabled);
 }
 
 
@@ -1666,7 +2080,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'WebMode.disabled()';
+    return 'WebMode.disabled()';
 }
 
 
@@ -1679,7 +2093,7 @@ String toString() {
 
 
 class WebMode_Download extends WebMode {
-  const WebMode_Download({required final  Map<String, FileDto> files, this.pin}): _files = files,super._();
+  const WebMode_Download({required  Map<String, FileDto> files, this.pin}): _files = files,super._();
   
 
 /// The metadata of the files offered for download, mapped by file ID.
@@ -1706,16 +2120,18 @@ $WebMode_DownloadCopyWith<WebMode_Download> get copyWith => _$WebMode_DownloadCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WebMode_Download&&const DeepCollectionEquality().equals(other._files, _files)&&(identical(other.pin, pin) || other.pin == pin));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is WebMode_Download&&const DeepCollectionEquality().equals(other.files, _files)&&(identical(other.pin, pin) || other.pin == pin));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_files),pin);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_files),pin);
+}
 
 @override
 String toString() {
-  return 'WebMode.download(files: $files, pin: $pin)';
+    return 'WebMode.download(files: $files, pin: $pin)';
 }
 
 
@@ -1768,7 +2184,7 @@ class WebMode_Upload extends WebMode {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WebMode_Upload);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is WebMode_Upload);
 }
 
 
@@ -1777,7 +2193,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'WebMode.upload()';
+    return 'WebMode.upload()';
 }
 
 

@@ -8,7 +8,9 @@ pub use localsend::http::server::TlsConfig;
 use localsend::http::server::common::save::FileUploadTarget;
 use localsend::http::server::internal::{InternalConfig, InternalEvent};
 pub use localsend::http::server::v2::SessionEndReasonV2;
-use localsend::http::server::v2::{PrepareUploadDecisionV2, ServerEventV2, SyncManifestDecisionV2};
+use localsend::http::server::v2::{
+    PrepareUploadDecisionV2, ServerEventV2, SyncManifestDecisionV2, SyncSetFolderDecisionV2,
+};
 use localsend::http::server::web::{
     WebConfig, WebMode as CoreWebMode, WebDownloadConfig, WebDownloadEvent,
 };
@@ -123,6 +125,23 @@ pub enum RsServerEvent {
         cert_fingerprint: Option<String>,
     },
 
+    /// A device requests to change this device's sync folder via
+    /// `POST /api/localsend/v2/sync/set-folder`.
+    ///
+    /// The application validates and applies [path] and must answer with
+    /// [RsHttpServer::respond_sync_set_folder] using [request_id].
+    SyncSetFolderRequested {
+        /// The IP address of the requesting device.
+        ip: String,
+        /// The SHA-256 fingerprint (uppercase hex) of the requester's client
+        /// certificate verified during the mTLS handshake.
+        cert_fingerprint: Option<String>,
+        /// The absolute path requested as the new sync folder.
+        path: String,
+        /// Identifies the pending request when it is answered.
+        request_id: String,
+    },
+
     /// A sync initiator submits its directory listing via
     /// `POST /api/localsend/v2/sync/manifest`.
     ///
@@ -160,6 +179,15 @@ pub enum RsServerEvent {
     },
 }
 
+/// The application's decision for a sync set-folder request.
+pub enum RsSyncSetFolderDecision {
+    /// The folder was applied; carries the resulting sync folder information.
+    Accept(SyncFolderInfoDtoV2),
+
+    /// Reject the request with an HTTP status code and an error message.
+    Reject { status: u16, message: String },
+}
+
 /// The application's decision for a sync manifest request.
 pub enum RsSyncManifestDecision {
     /// Accept the sync with the computed diff. The diff's `delete_remote`
@@ -182,6 +210,7 @@ pub struct RsHttpServer {
     pending_sync_folder_info: Mutex<Option<oneshot::Sender<Option<SyncFolderInfoDtoV2>>>>,
     pending_sync_manifests: Mutex<HashMap<String, oneshot::Sender<SyncManifestDecisionV2>>>,
     pending_sync_commits: Mutex<HashMap<String, oneshot::Sender<()>>>,
+    pending_sync_set_folders: Mutex<HashMap<String, oneshot::Sender<SyncSetFolderDecisionV2>>>,
     internal_event_rx: Mutex<Option<mpsc::Receiver<InternalEvent>>>,
 }
 
@@ -356,6 +385,7 @@ pub async fn start_server(
         pending_sync_folder_info: Mutex::new(None),
         pending_sync_manifests: Mutex::new(HashMap::new()),
         pending_sync_commits: Mutex::new(HashMap::new()),
+        pending_sync_set_folders: Mutex::new(HashMap::new()),
         internal_event_rx: Mutex::new(internal_event_rx),
     })
 }
@@ -510,6 +540,25 @@ impl RsHttpServer {
                 sink.add(RsServerEvent::SyncFolderInfoRequested {
                     ip: ip.to_string(),
                     cert_fingerprint,
+                })
+                .is_ok()
+            }
+            ServerEventV2::SyncSetFolderRequested {
+                ip,
+                cert_fingerprint,
+                path,
+                request_id,
+                response_tx,
+            } => {
+                self.pending_sync_set_folders
+                    .lock()
+                    .await
+                    .insert(request_id.clone(), response_tx);
+                sink.add(RsServerEvent::SyncSetFolderRequested {
+                    ip: ip.to_string(),
+                    cert_fingerprint,
+                    path,
+                    request_id,
                 })
                 .is_ok()
             }
@@ -822,6 +871,41 @@ impl RsHttpServer {
         response_tx
             .send(decision)
             .map_err(|_| anyhow::anyhow!("Sync-manifest request already ended"))?;
+
+        Ok(())
+    }
+
+    /// Answers the pending [RsServerEvent::SyncSetFolderRequested] event.
+    ///
+    /// Passing [RsSyncSetFolderDecision::Accept] responds with 200 and the
+    /// resulting sync folder information. [RsSyncSetFolderDecision::Reject]
+    /// refuses the request with the given status and message.
+    pub async fn respond_sync_set_folder(
+        &self,
+        request_id: String,
+        decision: RsSyncSetFolderDecision,
+    ) -> anyhow::Result<()> {
+        let Some(response_tx) = self
+            .pending_sync_set_folders
+            .lock()
+            .await
+            .remove(&request_id)
+        else {
+            return Err(anyhow::anyhow!("No pending sync-set-folder request"));
+        };
+
+        let decision = match decision {
+            RsSyncSetFolderDecision::Accept(info) => SyncSetFolderDecisionV2::Accept(info),
+            RsSyncSetFolderDecision::Reject { status, message } => {
+                let status = localsend::reqwest::StatusCode::from_u16(status)
+                    .map_err(|_| anyhow::anyhow!("Invalid status code {status}"))?;
+                SyncSetFolderDecisionV2::Reject { status, message }
+            }
+        };
+
+        response_tx
+            .send(decision)
+            .map_err(|_| anyhow::anyhow!("Sync-set-folder request already ended"))?;
 
         Ok(())
     }

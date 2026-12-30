@@ -3,6 +3,19 @@ use serde::{Deserialize, Serialize};
 /// The protocol version (major.minor) implemented by this crate for the v2 protocol.
 pub const PROTOCOL_VERSION_V2: &str = "2.2";
 
+/// Application id LocalRsync attaches to its discovery traffic.
+///
+/// Official LocalSend peers do not send it. This lets LocalRsync runs see only
+/// other LocalRsync devices in a search while staying wire-compatible with
+/// LocalSend (which ignores the unknown fields and headers).
+pub const LOCALRSYNC_APP_ID: &str = "localrsync";
+
+/// HTTP request header carrying [`LOCALRSYNC_APP_ID`] on register requests.
+///
+/// The body layout stays the official LocalSend one; only the header tells a
+/// LocalRsync server that the caller is another LocalRsync instance.
+pub const APP_ID_HEADER: &str = "x-localrsync-app";
+
 #[derive(Clone, Debug, Deserialize, Eq, Serialize, PartialEq)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum DeviceType {
@@ -138,6 +151,11 @@ pub struct MulticastMessageV2 {
     /// Whether the download API (sections 5.2, 5.3) is active.
     #[serde(default)]
     pub download: bool,
+
+    /// Client application that sent the announcement, e.g. `"localrsync"`.
+    /// Official LocalSend omits it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub app_id: Option<String>,
 }
 
 #[cfg(test)]
@@ -155,6 +173,7 @@ mod tests {
             port: 53317,
             protocol: ProtocolType::Https,
             download: true,
+            app_id: Some(LOCALRSYNC_APP_ID.to_string()),
         };
 
         let json = serde_json::to_string(&msg).unwrap();
@@ -164,6 +183,7 @@ mod tests {
         assert!(json.contains("\"download\":true"));
         assert!(json.contains("\"protocol\":\"https\""));
         assert!(json.contains("\"deviceType\":\"mobile\""));
+        assert!(json.contains("\"appId\":\"localrsync\""));
     }
 
     #[test]
@@ -187,6 +207,8 @@ mod tests {
         assert_eq!(msg.port, 53317);
         assert_eq!(msg.protocol, ProtocolType::Https);
         assert!(msg.download);
+        // Official LocalSend announcements carry no app id.
+        assert_eq!(msg.app_id, None);
     }
 
     #[test]

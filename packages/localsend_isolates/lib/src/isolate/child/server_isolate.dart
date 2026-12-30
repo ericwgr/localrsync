@@ -128,6 +128,25 @@ class HttpServerSyncFolderInfoTask implements BaseHttpServerTask {
   });
 }
 
+/// Answers a pending [HttpServerSyncSetFolderRequestedEvent]: applies the
+/// requested sync folder when [info] is set, otherwise rejects it with
+/// [rejectStatus] and [rejectMessage].
+class HttpServerSyncSetFolderAnswerTask implements BaseHttpServerTask {
+  final String requestId;
+
+  /// The new sync folder information, or `null` to reject the request.
+  final SyncFolderInfoDtoV2? info;
+  final int? rejectStatus;
+  final String? rejectMessage;
+
+  HttpServerSyncSetFolderAnswerTask({
+    required this.requestId,
+    required this.info,
+    required this.rejectStatus,
+    required this.rejectMessage,
+  });
+}
+
 /// Cancels the active upload session, e.g. because the user aborted the
 /// transfer on the receiving side. Uploads that are already in progress still
 /// run to completion, but new upload requests are rejected and a new session
@@ -334,6 +353,31 @@ class HttpServerSyncFolderInfoRequestedEvent extends HttpServerEvent {
   HttpServerSyncFolderInfoRequestedEvent({
     required this.ip,
     required this.certFingerprint,
+  });
+}
+
+/// A device requests to change this device's sync folder via
+/// `POST /api/localsend/v2/sync/set-folder`.
+/// Must be answered with a [HttpServerSyncSetFolderAnswerTask].
+class HttpServerSyncSetFolderRequestedEvent extends HttpServerEvent {
+  /// The IP address of the requesting device.
+  final String ip;
+
+  /// The SHA-256 fingerprint (uppercase hex) of the requester's client
+  /// certificate verified during the mTLS handshake.
+  final String? certFingerprint;
+
+  /// The absolute path requested as the new sync folder.
+  final String path;
+
+  /// Identifies the request when it is answered.
+  final String requestId;
+
+  HttpServerSyncSetFolderRequestedEvent({
+    required this.ip,
+    required this.certFingerprint,
+    required this.path,
+    required this.requestId,
   });
 }
 
@@ -716,6 +760,15 @@ Future<void> setupHttpServerIsolate(
                       certFingerprint: certFingerprint,
                     ),
                   );
+                case RsServerEvent_SyncSetFolderRequested(:final ip, :final certFingerprint, :final path, :final requestId):
+                  emit(
+                    HttpServerSyncSetFolderRequestedEvent(
+                      ip: ip,
+                      certFingerprint: certFingerprint,
+                      path: path,
+                      requestId: requestId,
+                    ),
+                  );
                 case RsServerEvent_SyncManifestRequested(:final ip, :final certFingerprint, :final manifest, :final sessionId):
                   await _handleSyncManifest(
                     ref: ref,
@@ -793,6 +846,20 @@ Future<void> setupHttpServerIsolate(
               .failFileDownload(
                 sessionId: failTask.sessionId,
                 fileId: failTask.fileId,
+              );
+          return;
+        case HttpServerSyncSetFolderAnswerTask answerTask:
+          final info = answerTask.info;
+          await ref
+              .read(httpServerProvider)
+              .respondSyncSetFolder(
+                requestId: answerTask.requestId,
+                decision: info != null
+                    ? RsSyncSetFolderDecision.accept(info)
+                    : RsSyncSetFolderDecision.reject(
+                        status: answerTask.rejectStatus ?? 400,
+                        message: answerTask.rejectMessage ?? 'Rejected',
+                      ),
               );
           return;
         case HttpServerSyncFolderInfoTask syncFolderInfoTask:

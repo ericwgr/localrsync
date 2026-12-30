@@ -12,6 +12,7 @@ use crate::http::server::internal::{InternalConfig, InternalState};
 use crate::http::server::v2::ServerEventV2;
 use crate::http::server::web::{WebConfig, WebShare};
 use crate::http::state::ClientInfo;
+use crate::model::discovery::{APP_ID_HEADER, LOCALRSYNC_APP_ID};
 use common::client_cert_verifier::CustomClientCertVerifier;
 use common::error::AppError;
 use common::response;
@@ -614,7 +615,12 @@ async fn handle_request_inner(mut req: Request<Incoming>) -> Result<Response<Box
                 return Err(AppError::Status(StatusCode::NOT_FOUND));
             }
 
-            Ok(v2::register(req.into_body(), state, client_info)
+            let from_localrsync = req
+                .headers()
+                .get(APP_ID_HEADER)
+                .and_then(|value| value.to_str().ok())
+                .is_some_and(|value| value.eq_ignore_ascii_case(LOCALRSYNC_APP_ID));
+            Ok(v2::register(req.into_body(), state, client_info, from_localrsync)
                 .await?
                 .into_response())
         }
@@ -660,6 +666,13 @@ async fn handle_request_inner(mut req: Request<Incoming>) -> Result<Response<Box
             }
 
             v2::sync_manifest(req, state, client_info).await
+        }
+        (&Method::POST, "/api/localsend/v2/sync/set-folder") => {
+            if !v2_enabled {
+                return Err(AppError::Status(StatusCode::NOT_FOUND));
+            }
+
+            v2::sync_set_folder(req, state, client_info).await
         }
         (&Method::POST, "/api/localsend/v2/sync/commit") => {
             if !v2_enabled {

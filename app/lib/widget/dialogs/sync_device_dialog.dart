@@ -56,6 +56,12 @@ class _SyncDeviceDialogState extends State<SyncDeviceDialog> with Refena {
   /// The result of the sync folder query.
   _SyncFolderInfo? _query;
 
+  /// Whether the remote sync folder is being changed right now.
+  bool _settingFolder = false;
+
+  /// Why the last attempt to change the remote sync folder failed.
+  String? _setFolderError;
+
   /// Whether the mirror sync (step 3) is running.
   bool _syncing = false;
 
@@ -72,8 +78,20 @@ class _SyncDeviceDialogState extends State<SyncDeviceDialog> with Refena {
   int _uploadDone = 0;
   final Map<String, double> _inFlight = {};
 
+  /// Files the diff asked to upload / delete, set when the diff arrives.
+  int _uploadTotal = 0;
+  int _deleteTotal = 0;
+
   /// Files deleted on the destination by the commit.
   int _deleted = 0;
+
+  /// The detailed file changes of the running or last mirror, in the order
+  /// of the diff: uploads first, then deleted files and directories.
+  final List<_SyncChange> _changes = [];
+
+  /// Upload entries of [_changes] by path, for the file events of the
+  /// running mirror.
+  final Map<String, _SyncChange> _uploadChanges = {};
 
   @override
   void initState() {
@@ -160,6 +178,7 @@ class _SyncDeviceDialogState extends State<SyncDeviceDialog> with Refena {
     setState(() {
       _showDetails = true;
       _query = null;
+      _setFolderError = null;
     });
     // ignore: discarded_futures
     _queryFolderInfo(device);
@@ -194,6 +213,59 @@ class _SyncDeviceDialogState extends State<SyncDeviceDialog> with Refena {
     }
   }
 
+  /// Asks for the directory on the remote device that should be used as its
+  /// sync folder, then applies it right away.
+  Future<void> _editRemoteFolder(Device device) async {
+    final current = switch (_query) {
+      _SyncFolderInfoData(:final info) => info.path,
+      _ => '',
+    };
+    final path = await showDialog<String>(
+      context: context,
+      builder: (_) => _RemoteFolderDialog(initialPath: current),
+    );
+    if (path == null || !mounted) {
+      return;
+    }
+    await _setRemoteFolder(device, path);
+  }
+
+  /// Sets [path] as the sync folder of [device] in real time
+  /// (`POST /api/localsend/v2/sync/set-folder`). The remote device validates
+  /// the directory, creates it when missing and applies it immediately; the
+  /// returned folder information replaces the shown query result, so a
+  /// previously unconfigured device becomes syncable without another query.
+  Future<void> _setRemoteFolder(Device device, String path) async {
+    setState(() {
+      _settingFolder = true;
+      _setFolderError = null;
+    });
+    final client = device.fingerprint.isNotEmpty ? ref.read(httpProvider).pinnedTo(device.fingerprint) : ref.read(httpProvider).discovery;
+    try {
+      final info = await client.syncSetFolder(
+        protocol: device.https ? ProtocolType.https : ProtocolType.http,
+        ip: device.ip!,
+        port: device.port,
+        path: path,
+      );
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _settingFolder = false;
+        _query = _SyncFolderInfoData(info);
+      });
+    } catch (e) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _settingFolder = false;
+        _setFolderError = t.dialogs.syncDevice.setFolderFailed(error: e.humanErrorMessage);
+      });
+    }
+  }
+
   /// Mirrors the local sync folder into the peer's sync folder by dispatching
   /// a push task to the upload isolate and rendering its events as progress.
   void _startSync() {
@@ -210,6 +282,10 @@ class _SyncDeviceDialogState extends State<SyncDeviceDialog> with Refena {
       _uploadDone = 0;
       _inFlight.clear();
       _deleted = 0;
+      _uploadTotal = 0;
+      _deleteTotal = 0;
+      _changes.clear();
+      _uploadChanges.clear();
     });
 
     final result = ref
@@ -256,24 +332,61 @@ class _SyncDeviceDialogState extends State<SyncDeviceDialog> with Refena {
         case HttpSyncDiffEvent(:final needUpload, :final deleteRemote, :final deleteDirs):
           _uploadDone = 0;
           _inFlight.clear();
-          _progress = _SyncProgressDiff(
-            upload: needUpload.length,
-            delete: deleteRemote.length + deleteDirs.length,
-          );
-        case HttpSyncFileStartedEvent():
+          _uploadTotal = needUpload.length;
+          _deleteTotal = deleteRemote.length + deleteDirs.length;
+          _changes.clear();
+          _uploadChanges.clear();
+          for (final path in needUpload) {
+            final change = _SyncChange(_ChangeKind.upload, path);
+            _uploadChanges[path] = change;
+            _changes.add(change);
+          }
+          for (final path in deleteRemote) {
+            _changes.add(_SyncChange(_ChangeKind.deleteFile, path));
+          }
+          for (final path in deleteDirs) {
+            _changes.add(_SyncChange(_ChangeKind.deleteDir, path));
+          }
+          _progress = _SyncProgressDiff(upload: _uploadTotal, delete: _deleteTotal);
+        case HttpSyncFileStartedEvent(:final path):
+          final change = _uploadChanges[path];
+          if (change != null) {
+            change.status = _ChangeStatus.uploading;
+            change.progress = 0;
+          }
           if (_progress case _SyncProgressDiff()) {
             _progress = const _SyncProgressUploading();
           }
         case HttpSyncFileProgressEvent(:final path, :final progress):
           _inFlight[path] = progress;
+          final change = _uploadChanges[path];
+          if (change != null) {
+            change.status = _ChangeStatus.uploading;
+            change.progress = progress;
+          }
         case HttpSyncFileFinishedEvent(:final path):
           _inFlight.remove(path);
           _uploadDone += 1;
+          final change = _uploadChanges[path];
+          if (change != null) {
+            change.status = _ChangeStatus.done;
+            change.progress = 1;
+          }
           _progress = const _SyncProgressUploading();
         case HttpSyncCommittedEvent(:final deletedCount):
           _deleted = deletedCount;
+          for (final change in _changes) {
+            if (change.kind != _ChangeKind.upload && change.status == _ChangeStatus.pending) {
+              change.status = _ChangeStatus.done;
+            }
+          }
           _progress = _SyncProgressCommitted(deletedCount);
         case HttpSyncFailedEvent(:final error):
+          for (final change in _changes) {
+            if (change.status == _ChangeStatus.uploading) {
+              change.status = _ChangeStatus.failed;
+            }
+          }
           _progress = _SyncProgressFailed(error);
         case HttpSyncFinishedEvent():
           _progress = _SyncProgressDone(uploaded: _uploadDone, deleted: _deleted);
@@ -283,7 +396,7 @@ class _SyncDeviceDialogState extends State<SyncDeviceDialog> with Refena {
 
   /// The number of files the manifest told us to upload: set by the diff
   /// event, then unchanged. 0 until the diff arrives.
-  int get diffTotal => _progress is _SyncProgressDiff ? (_progress as _SyncProgressDiff).upload : _uploadDone;
+  int get diffTotal => _uploadTotal;
 
   /// The overall upload progress as a fraction of [diffTotal], counting
   /// in-flight files by their own progress.
@@ -416,6 +529,30 @@ class _SyncDeviceDialogState extends State<SyncDeviceDialog> with Refena {
             const SizedBox(height: 4),
             Text(info.sizeBytes!.toInt().asReadableFileSize, style: Theme.of(context).textTheme.bodyMedium),
           ],
+          // A configured remote folder can be replaced by another directory,
+          // and a device without one can be given a folder right here.
+          if (device != null && (query is _SyncFolderInfoData || query is _SyncFolderInfoNotConfigured)) ...[
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: _settingFolder || _syncing ? null : () => _editRemoteFolder(device),
+              icon: _settingFolder
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.edit_outlined, size: 18),
+              label: Text(_settingFolder ? strings.settingFolder : strings.syncFolderEdit),
+            ),
+            if (_setFolderError != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  _setFolderError!,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+          ],
           if (query case _SyncFolderInfoData()) ...[
             const SizedBox(height: 16),
             _buildSyncSection(context),
@@ -527,6 +664,49 @@ class _SyncDeviceDialogState extends State<SyncDeviceDialog> with Refena {
           const SizedBox(height: 6),
           LinearProgressIndicator(value: value),
         ],
+        if (_changes.isNotEmpty) _buildChangeList(context),
+      ],
+    );
+  }
+
+  /// The file-by-file change list of the running or last mirror: every file
+  /// the diff asked to upload or delete, with its live status/progress.
+  Widget _buildChangeList(BuildContext context) {
+    final theme = Theme.of(context);
+    final strings = t.dialogs.syncDevice;
+    final done = _changes.where((change) => change.status == _ChangeStatus.done).length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                strings.changesTitle,
+                style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ),
+            Text(
+              '$done/${_changes.length}',
+              style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Container(
+          constraints: const BoxConstraints(maxHeight: 180),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: ListView.builder(
+            shrinkWrap: true,
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            itemCount: _changes.length,
+            itemBuilder: (context, index) => _ChangeRow(change: _changes[index]),
+          ),
+        ),
       ],
     );
   }
@@ -766,4 +946,180 @@ class _SyncProgressFailed extends _SyncProgress {
 /// The mirror was canceled by the user.
 class _SyncProgressCanceled extends _SyncProgress {
   const _SyncProgressCanceled();
+}
+
+/// The kind of a file change of a mirror sync.
+enum _ChangeKind {
+  /// The file is missing on the destination or differs from the local one.
+  upload,
+
+  /// A file that exists only on the destination and is deleted by the commit.
+  deleteFile,
+
+  /// A destination-only directory removed by the commit once empty.
+  deleteDir,
+}
+
+/// The live state of one file change.
+enum _ChangeStatus { pending, uploading, done, failed }
+
+/// One entry of the detailed change list shown while/after syncing.
+class _SyncChange {
+  final _ChangeKind kind;
+
+  /// Path relative to the sync folder root.
+  final String path;
+
+  _ChangeStatus status = _ChangeStatus.pending;
+
+  /// Upload progress in the range [0, 1]; always 1 once done.
+  double progress = 0;
+
+  _SyncChange(this.kind, this.path);
+}
+
+/// A single row of the detailed change list: kind icon, path and status.
+class _ChangeRow extends StatelessWidget {
+  final _SyncChange change;
+
+  const _ChangeRow({required this.change});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final strings = t.dialogs.syncDevice;
+    final isUpload = change.kind == _ChangeKind.upload;
+    final IconData icon;
+    final String status;
+    final Color statusColor;
+    switch (change.status) {
+      case _ChangeStatus.pending:
+        icon = switch (change.kind) {
+          _ChangeKind.upload => Icons.upload_file_outlined,
+          _ChangeKind.deleteFile => Icons.delete_outline,
+          _ChangeKind.deleteDir => Icons.folder_delete_outlined,
+        };
+        status = strings.statusPending;
+        statusColor = theme.colorScheme.onSurfaceVariant;
+      case _ChangeStatus.uploading:
+        icon = Icons.upload_file_outlined;
+        status = strings.statusUploading(progress: (change.progress * 100).clamp(0, 100).round());
+        statusColor = theme.colorScheme.primary;
+      case _ChangeStatus.done:
+        icon = Icons.check_circle_outline;
+        status = isUpload ? strings.statusUploaded : strings.statusDeleted;
+        statusColor = Colors.green;
+      case _ChangeStatus.failed:
+        icon = Icons.error_outline;
+        status = strings.statusFailed;
+        statusColor = theme.colorScheme.error;
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      child: Row(
+        children: [
+          Icon(icon, size: 14, color: statusColor),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              change.path,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            status,
+            style: theme.textTheme.labelSmall?.copyWith(color: statusColor),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Asks for the absolute path of the directory on the remote device that
+/// should become its sync folder (and be overwritten by the next sync).
+class _RemoteFolderDialog extends StatefulWidget {
+  final String initialPath;
+
+  const _RemoteFolderDialog({required this.initialPath});
+
+  @override
+  State<_RemoteFolderDialog> createState() => _RemoteFolderDialogState();
+}
+
+class _RemoteFolderDialogState extends State<_RemoteFolderDialog> {
+  late final TextEditingController _controller;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialPath);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final strings = t.dialogs.syncDevice;
+    final path = _controller.text.trim();
+    if (path.isEmpty) {
+      setState(() => _error = strings.setRemoteFolderEmpty);
+      return;
+    }
+    context.pop(path);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = t.dialogs.syncDevice;
+    return AlertDialog(
+      title: Text(strings.setRemoteFolderTitle),
+      content: SizedBox(
+        width: 380,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              strings.setRemoteFolderHelp,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: strings.syncFolderPath,
+                hintText: strings.setRemoteFolderHint,
+                errorText: _error,
+              ),
+              onChanged: (_) {
+                if (_error != null) {
+                  setState(() => _error = null);
+                }
+              },
+              onSubmitted: (_) => _submit(),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => context.pop(),
+          child: Text(t.general.cancel),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: Text(strings.apply),
+        ),
+      ],
+    );
+  }
 }

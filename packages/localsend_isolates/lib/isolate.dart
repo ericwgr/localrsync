@@ -19,6 +19,7 @@ export 'package:localsend_isolates/src/isolate/child/server_isolate.dart'
         HttpServerSyncManifestRejectedEvent,
         HttpServerSyncScanProgressEvent,
         HttpServerSyncScanStartedEvent,
+        HttpServerSyncSetFolderRequestedEvent,
         HttpServerWebFileDownloadEvent,
         HttpServerWebPrepareDownloadEvent;
 export 'package:localsend_isolates/src/isolate/child/sync_provider.dart';

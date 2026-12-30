@@ -5,9 +5,12 @@
 
 use localsend::http::client::LsHttpClientV2;
 use localsend::http::dto_v2::{
-    SyncDiffV2, SyncFileInfoV2, SyncManifestRequestV2, SyncManifestResultV2,
+    SyncDiffV2, SyncFileInfoV2, SyncFolderInfoDtoV2, SyncManifestRequestV2, SyncManifestResultV2,
+    SyncSetFolderResultV2,
 };
-use localsend::http::server::v2::{ServerEventV2, SyncManifestDecisionV2};
+use localsend::http::server::v2::{
+    ServerEventV2, SyncManifestDecisionV2, SyncSetFolderDecisionV2,
+};
 use localsend::http::server::web::WebConfig;
 use localsend::http::server::{start_with_port, ServerConfigV2, TlsConfig};
 use localsend::http::state::ClientInfo;
@@ -39,6 +42,11 @@ struct SyncDecisions {
     /// `Some(diff)` answers [SyncManifestDecisionV2::Apply] with it. The
     /// `session_id` of a diff is rewritten to the expected one by the loop.
     manifest: Arc<Mutex<Option<SyncDiffV2>>>,
+
+    /// `Some(Ok((path, size)))` accepts a set-folder request with that sync
+    /// folder info; `Some(Err((status, message)))` rejects it with that
+    /// status and message; `None` rejects it with 400.
+    set_folder: Arc<Mutex<Option<Result<(String, Option<u64>), (u16, String)>>>>,
 }
 
 struct TestServer {
@@ -50,6 +58,8 @@ struct TestServer {
     /// The commit events (session, file deletes, dir deletes) that reached
     /// the application layer.
     commits: Arc<Mutex<Vec<(String, Vec<String>, Vec<String>)>>>,
+    /// The paths of the set-folder requests that reached the application.
+    set_folders: Arc<Mutex<Vec<String>>>,
     /// Whether the application answers commits with success.
     commit_success: Arc<Mutex<bool>>,
     _stop_tx: oneshot::Sender<()>,
@@ -62,6 +72,7 @@ async fn start_test_server(tls: bool, identity: &Identity, decisions: SyncDecisi
     let manifests: Arc<Mutex<Vec<SyncManifestRequestV2>>> = Arc::new(Mutex::new(Vec::new()));
     let commits: Arc<Mutex<Vec<(String, Vec<String>, Vec<String>)>>> = Arc::new(Mutex::new(Vec::new()));
     let commit_success: Arc<Mutex<bool>> = Arc::new(Mutex::new(true));
+    let set_folders: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
 
     let (event_tx, mut event_rx) = mpsc::channel::<ServerEventV2>(16);
 
@@ -69,6 +80,8 @@ async fn start_test_server(tls: bool, identity: &Identity, decisions: SyncDecisi
         let manifests = manifests.clone();
         let commits = commits.clone();
         let commit_success = commit_success.clone();
+        let set_folder = decisions.set_folder.clone();
+        let set_folders = set_folders.clone();
         async move {
             while let Some(event) = event_rx.recv().await {
                 match event {
@@ -115,6 +128,34 @@ async fn start_test_server(tls: bool, identity: &Identity, decisions: SyncDecisi
                         }
                         // Dropping response_tx fails the commit.
                     }
+                    ServerEventV2::SyncSetFolderRequested {
+                        path,
+                        response_tx,
+                        ..
+                    } => {
+                        set_folders.lock().await.push(path);
+                        let decision = {
+                            let configured = set_folder.lock().await;
+                            match configured.as_ref() {
+                                Some(Ok((new_path, size_bytes))) => {
+                                    SyncSetFolderDecisionV2::Accept(SyncFolderInfoDtoV2 {
+                                        path: new_path.clone(),
+                                        size_bytes: *size_bytes,
+                                    })
+                                }
+                                Some(Err((status, message))) => SyncSetFolderDecisionV2::Reject {
+                                    status: hyper::StatusCode::from_u16(*status)
+                                        .expect("valid test status code"),
+                                    message: message.clone(),
+                                },
+                                None => SyncSetFolderDecisionV2::Reject {
+                                    status: hyper::StatusCode::BAD_REQUEST,
+                                    message: "invalid folder".to_string(),
+                                },
+                            }
+                        };
+                        let _ = response_tx.send(decision);
+                    }
                     _ => {}
                 }
             }
@@ -158,6 +199,7 @@ async fn start_test_server(tls: bool, identity: &Identity, decisions: SyncDecisi
         manifests,
         commits,
         commit_success,
+        set_folders,
         _stop_tx: stop_tx,
     }
 }
@@ -592,4 +634,101 @@ async fn sync_commit_failure_keeps_session() {
         )
         .await
         .unwrap();
+}
+#[tokio::test]
+async fn sync_set_folder_requires_tls() {
+    let decisions = SyncDecisions::default();
+    let server_identity = generate_identity();
+    let server = start_test_server(false, &server_identity, decisions).await;
+    let sender = generate_identity();
+    let client = client(&sender, false, &server.fingerprint);
+
+    let result = client
+        .sync_set_folder(ProtocolType::Http, "127.0.0.1", server.port, "/data/mirror")
+        .await
+        .unwrap();
+
+    match result {
+        SyncSetFolderResultV2::Rejected { status, .. } => assert_eq!(status, 403),
+        other => panic!("expected rejection, got {other:?}"),
+    }
+
+    // No request must have reached the application.
+    assert!(server.set_folders.lock().await.is_empty());
+}
+
+#[tokio::test]
+async fn sync_set_folder_applies_and_returns_info() {
+    let decisions = SyncDecisions {
+        set_folder: Arc::new(Mutex::new(Some(Ok(("/data/mirror".to_string(), Some(4096)))))),
+        ..Default::default()
+    };
+    let server_identity = generate_identity();
+    let server = start_test_server(true, &server_identity, decisions).await;
+    let sender = generate_identity();
+    let client = client(&sender, true, &server.fingerprint);
+
+    let result = client
+        .sync_set_folder(ProtocolType::Https, "127.0.0.1", server.port, "/data/mirror")
+        .await
+        .unwrap();
+
+    match result {
+        SyncSetFolderResultV2::Updated(info) => {
+            assert_eq!(info.path, "/data/mirror");
+            assert_eq!(info.size_bytes, Some(4096));
+        }
+        other => panic!("expected updated folder, got {other:?}"),
+    }
+    assert_eq!(*server.set_folders.lock().await, vec!["/data/mirror"]);
+}
+
+#[tokio::test]
+async fn sync_set_folder_rejection_is_forwarded() {
+    let decisions = SyncDecisions {
+        set_folder: Arc::new(Mutex::new(Some(Err((
+            409,
+            "path is not a directory".to_string(),
+        ))))),
+        ..Default::default()
+    };
+    let server_identity = generate_identity();
+    let server = start_test_server(true, &server_identity, decisions).await;
+    let sender = generate_identity();
+    let client = client(&sender, true, &server.fingerprint);
+
+    let result = client
+        .sync_set_folder(ProtocolType::Https, "127.0.0.1", server.port, "/etc/hosts")
+        .await
+        .unwrap();
+
+    match result {
+        SyncSetFolderResultV2::Rejected { status, message } => {
+            assert_eq!(status, 409);
+            assert_eq!(message, "path is not a directory");
+        }
+        other => panic!("expected rejection, got {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn sync_set_folder_rejects_blank_path() {
+    let decisions = SyncDecisions::default();
+    let server_identity = generate_identity();
+    let server = start_test_server(true, &server_identity, decisions).await;
+    let sender = generate_identity();
+    let client = client(&sender, true, &server.fingerprint);
+
+    let result = client
+        .sync_set_folder(ProtocolType::Https, "127.0.0.1", server.port, "   ")
+        .await
+        .expect("blank path must be answered by the server");
+    match result {
+        SyncSetFolderResultV2::Rejected { status, message } => {
+            assert_eq!(status, 400);
+            assert!(message.contains("Invalid sync folder path"), "message: {message}");
+        }
+        other => panic!("expected rejection, got {other:?}"),
+    }
+    assert!(server.set_folders.lock().await.is_empty());
 }

@@ -72,6 +72,11 @@ pub struct DiscoveryConfig {
     /// stalls a subnet scan, so keep it short.
     pub timeout: Duration,
 
+    /// When set, only peers that identify themselves with this application id
+    /// (in their multicast announcements and register responses) are answered
+    /// and stored. `None` accepts every LocalSend-compatible peer.
+    pub app_id: Option<String>,
+
     /// Channel on which discovery events are emitted. `None` when the
     /// application only polls [`DiscoveryHandle::devices`].
     pub event_tx: Option<mpsc::Sender<DiscoveryEvent>>,
@@ -110,6 +115,7 @@ struct DiscoveryState {
     device: MulticastDevice,
     identity: DeviceIdentity,
     timeout: Duration,
+    app_id: Option<String>,
     store: DeviceStore,
     event_tx: Option<mpsc::Sender<DiscoveryEvent>>,
 
@@ -126,6 +132,16 @@ struct DiscoveryState {
 }
 
 impl DiscoveryState {
+    /// Whether a peer presenting `app_id` belongs to the configured discovery
+    /// scope. Without a configured app id every LocalSend-compatible peer is
+    /// accepted.
+    fn accepts_app(&self, app_id: Option<&str>) -> bool {
+        match self.app_id.as_deref() {
+            Some(expected) => app_id == Some(expected),
+            None => true,
+        }
+    }
+
     fn register_dto(&self) -> RegisterDtoV2 {
         RegisterDtoV2 {
             alias: self.device.alias.clone(),
@@ -164,6 +180,18 @@ impl DiscoveryState {
         let response = client
             .register(protocol, host, port, self.register_dto())
             .await?;
+
+        // Only devices of the configured app take part in discovery; official
+        // LocalSend instances do not identify themselves and are skipped.
+        if !self.accepts_app(response.body.app_id.as_deref()) {
+            tracing::debug!(
+                "Ignoring {} at {host}:{}: not a {} peer",
+                response.body.alias,
+                port,
+                self.app_id.as_deref().unwrap_or_default(),
+            );
+            return Ok(None);
+        }
 
         // In HTTPS mode the certificate is the peer's identity; the
         // fingerprint claimed in the body only counts without encryption.
@@ -460,6 +488,7 @@ pub async fn start(config: DiscoveryConfig, stop_rx: oneshot::Receiver<()>) -> D
         device: config.device,
         identity: config.identity,
         timeout: config.timeout,
+        app_id: config.app_id,
         store: DeviceStore::new(),
         event_tx: config.event_tx,
         answering: AtomicBool::new(true),
@@ -480,6 +509,17 @@ pub async fn start(config: DiscoveryConfig, stop_rx: oneshot::Receiver<()>) -> D
                         message,
                     } => {
                         if !state.answering.load(Ordering::Relaxed) {
+                            continue;
+                        }
+
+                        // Official LocalSend announcements carry no app id and
+                        // are ignored, so they neither enter the store nor get
+                        // an answer that would reveal this device to them.
+                        if !state.accepts_app(message.app_id.as_deref()) {
+                            tracing::debug!(
+                                "Ignoring announcement from {}: not a LocalRsync peer",
+                                message.alias
+                            );
                             continue;
                         }
 
@@ -542,6 +582,13 @@ async fn answer_announcement(
 
     match result {
         Ok(response) => {
+            if !state.accepts_app(response.body.app_id.as_deref()) {
+                tracing::debug!(
+                    "Ignoring {}: register response is not from a LocalRsync peer",
+                    message.alias
+                );
+                return;
+            }
             // The pinned certificate identifies the peer, so the fingerprint
             // is taken from the announcement, not from the response body.
             let device = confirmed_device(

@@ -1731,6 +1731,34 @@ class Translations$dialogs$syncDevice$zh_CN extends Translations$dialogs$syncDev
   String phaseFailed({required Object error}) => '同步失败：${error}';
   @override
   String get phaseCanceled => '同步已取消';
+  @override
+  String get syncFolderEdit => '修改远程设备的同步目录';
+  @override
+  String get setRemoteFolderTitle => '远程同步目录';
+  @override
+  String get setRemoteFolderHint => '远程设备上的目录绝对路径';
+  @override
+  String get setRemoteFolderEmpty => '请输入目录路径';
+  @override
+  String get setRemoteFolderHelp => '该目录将设为远程设备的同步目录，下次同步时会用本地目录镜像覆盖其中的内容。';
+  @override
+  String get apply => '确定';
+  @override
+  String get settingFolder => '正在设置…';
+  @override
+  String setFolderFailed({required Object error}) => '设置同步目录失败：${error}';
+  @override
+  String get changesTitle => '文件变动明细';
+  @override
+  String get statusPending => '等待中';
+  @override
+  String statusUploading({required Object progress}) => '上传中 ${progress}%';
+  @override
+  String get statusUploaded => '已上传';
+  @override
+  String get statusDeleted => '已删除';
+  @override
+  String get statusFailed => '失败';
 }
 
 // Path: settingsTab.general.brightnessOptions

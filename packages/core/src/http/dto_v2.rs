@@ -31,6 +31,37 @@ pub enum SyncFolderInfoResultV2 {
     NotConfigured,
 }
 
+/// Request to set the sync folder of another device, sent via
+/// `POST /api/localsend/v2/sync/set-folder`.
+///
+/// The destination validates the directory, applies it as its sync folder
+/// (the folder the next sync mirrors into) and reports the resulting folder
+/// information. This is what lets an initiator pick the directory of the
+/// remote device that should be overwritten.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SyncSetFolderRequestV2 {
+    /// Absolute path of the directory on the destination device.
+    pub path: String,
+}
+
+/// Result of a `POST /api/localsend/v2/sync/set-folder` request.
+#[derive(Debug, Clone)]
+pub enum SyncSetFolderResultV2 {
+    /// The destination applied the folder and reports it as its sync folder.
+    Updated(SyncFolderInfoDtoV2),
+
+    /// The destination refused the folder (invalid/unusable path, HTTPS
+    /// required, declined, ...).
+    Rejected {
+        /// The HTTP status code the destination answered with.
+        status: u16,
+
+        /// The error message from the destination.
+        message: String,
+    },
+}
+
 /// A single file or directory entry of a sync manifest.
 ///
 /// The source device lists its files and directories so the destination can
@@ -210,6 +241,11 @@ pub struct RegisterResponseDtoV2 {
     /// Whether the download API (sections 5.2, 5.3) is active.
     #[serde(default)]
     pub download: bool,
+
+    /// Client application that answered, e.g. `"localrsync"`.
+    /// Official LocalSend omits it; LocalRsync uses it to scope discovery.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub app_id: Option<String>,
 }
 
 /// Prepare upload request DTO for v2.2 protocol.
@@ -350,6 +386,8 @@ mod tests {
         let dto: RegisterResponseDtoV2 = serde_json::from_str(json).unwrap();
         assert_eq!(dto.alias, "Test Device");
         assert!(!dto.download);
+        // Official LocalSend responses do not identify an app.
+        assert_eq!(dto.app_id, None);
     }
 
     #[test]

@@ -134,6 +134,7 @@ async fn subnet_scan_finishes_when_events_are_not_consumed() {
                 private_key_pem: cert.private_key_pem,
             },
             timeout: discovery::DEFAULT_DISCOVERY_TIMEOUT,
+            app_id: None,
             event_tx: Some(event_tx),
         },
         discovery_stop_rx,

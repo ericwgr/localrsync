@@ -10,7 +10,7 @@
 
 mod socket;
 
-use crate::model::discovery::{DeviceType, MulticastMessageV2, ProtocolType};
+use crate::model::discovery::{DeviceType, LOCALRSYNC_APP_ID, MulticastMessageV2, ProtocolType};
 use crate::util::interface::InterfaceFilter;
 use serde::Serialize;
 use socket::MulticastSocket;
@@ -100,6 +100,9 @@ impl MulticastDevice {
             port: self.port,
             protocol: self.protocol,
             download: self.download,
+            // Marks the announcement as LocalRsync so official LocalSend
+            // instances can be told apart during discovery.
+            app_id: Some(LOCALRSYNC_APP_ID.to_string()),
         }
     }
 }

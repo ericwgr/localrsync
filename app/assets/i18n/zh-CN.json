@@ -585,7 +585,21 @@
       "phaseCommitted": "已在设备上删除 {deleted} 个文件",
       "phaseDone": "同步完成（上传 {uploaded} 个，删除 {deleted} 个）",
       "phaseFailed": "同步失败：{error}",
-      "phaseCanceled": "同步已取消"
+      "phaseCanceled": "同步已取消",
+      "syncFolderEdit": "修改远程设备的同步目录",
+      "setRemoteFolderTitle": "远程同步目录",
+      "setRemoteFolderHint": "远程设备上的目录绝对路径",
+      "setRemoteFolderEmpty": "请输入目录路径",
+      "setRemoteFolderHelp": "该目录将设为远程设备的同步目录，下次同步时会用本地目录镜像覆盖其中的内容。",
+      "apply": "确定",
+      "settingFolder": "正在设置…",
+      "setFolderFailed": "设置同步目录失败：{error}",
+      "changesTitle": "文件变动明细",
+      "statusPending": "等待中",
+      "statusUploading": "上传中 {progress}%",
+      "statusUploaded": "已上传",
+      "statusDeleted": "已删除",
+      "statusFailed": "失败"
     }
   },
   "sanitization": {

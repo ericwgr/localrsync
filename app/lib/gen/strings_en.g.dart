@@ -2045,6 +2045,49 @@ class Translations$dialogs$syncDevice$en {
 
   /// en: 'Sync canceled'
   String get phaseCanceled => 'Sync canceled';
+
+  /// en: 'Change the sync folder on the remote device'
+  String get syncFolderEdit => 'Change the sync folder on the remote device';
+
+  /// en: 'Remote sync folder'
+  String get setRemoteFolderTitle => 'Remote sync folder';
+
+  /// en: 'Absolute path of the folder on the remote device'
+  String get setRemoteFolderHint => 'Absolute path of the folder on the remote device';
+
+  /// en: 'Enter a folder path'
+  String get setRemoteFolderEmpty => 'Enter a folder path';
+
+  /// en: 'The folder becomes the remote device's sync folder. On the next sync its content is overwritten to mirror your local sync folder.'
+  String get setRemoteFolderHelp =>
+      'The folder becomes the remote device\'s sync folder. On the next sync its content is overwritten to mirror your local sync folder.';
+
+  /// en: 'Apply'
+  String get apply => 'Apply';
+
+  /// en: 'Setting…'
+  String get settingFolder => 'Setting…';
+
+  /// en: 'Failed to set the sync folder: {error}'
+  String setFolderFailed({required Object error}) => 'Failed to set the sync folder: ${error}';
+
+  /// en: 'File changes'
+  String get changesTitle => 'File changes';
+
+  /// en: 'Pending'
+  String get statusPending => 'Pending';
+
+  /// en: 'Uploading {progress}%'
+  String statusUploading({required Object progress}) => 'Uploading ${progress}%';
+
+  /// en: 'Uploaded'
+  String get statusUploaded => 'Uploaded';
+
+  /// en: 'Deleted'
+  String get statusDeleted => 'Deleted';
+
+  /// en: 'Failed'
+  String get statusFailed => 'Failed';
 }
 
 // Path: settingsTab.general.brightnessOptions

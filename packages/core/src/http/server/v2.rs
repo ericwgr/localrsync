@@ -1,7 +1,7 @@
 use crate::http::dto_v2::{
     InfoResponseDtoV2, PrepareUploadRequestDtoV2, PrepareUploadResponseDtoV2, RegisterDtoV2,
     RegisterResponseDtoV2, SyncCommitRequestV2, SyncDiffV2, SyncFolderInfoDtoV2,
-    SyncManifestRequestV2,
+    SyncManifestRequestV2, SyncSetFolderRequestV2,
 };
 use crate::http::server::common::collect_to_json::CollectToJson;
 use crate::http::server::common::error::AppError;
@@ -14,7 +14,7 @@ use crate::http::server::common::session::{
 };
 use crate::http::server::PeerIp;
 use crate::http::server::{common, AppState, RequestClientInfo, SyncSessionV2, V2State};
-use crate::model::discovery::PROTOCOL_VERSION_V2;
+use crate::model::discovery::{LOCALRSYNC_APP_ID, PROTOCOL_VERSION_V2};
 use crate::model::transfer::FileDto;
 use hyper::body::Incoming;
 use hyper::{Request, Response, StatusCode};
@@ -149,6 +149,32 @@ pub enum ServerEventV2 {
         response_tx: oneshot::Sender<Option<SyncFolderInfoDtoV2>>,
     },
 
+    /// A device requests to change this device's sync folder via
+    /// `POST /api/localsend/v2/sync/set-folder`.
+    ///
+    /// The application must validate and apply the path (creating the
+    /// directory when needed) and answer on `response_tx` with a
+    /// [SyncSetFolderDecisionV2]. Dropping `response_tx` results in a 500
+    /// response.
+    SyncSetFolderRequested {
+        /// The IP address of the requesting device.
+        ip: PeerIp,
+
+        /// The SHA-256 fingerprint (uppercase hex) of the requester's client
+        /// certificate. The endpoint requires a verified certificate, so this
+        /// is always `Some` for accepted requests.
+        cert_fingerprint: Option<String>,
+
+        /// The absolute path requested as the new sync folder.
+        path: String,
+
+        /// Identifies this pending request when the application answers it.
+        request_id: String,
+
+        /// Channel to send the decision to.
+        response_tx: oneshot::Sender<SyncSetFolderDecisionV2>,
+    },
+
     /// A sync initiator submits its directory listing via
     /// `POST /api/localsend/v2/sync/manifest`.
     ///
@@ -221,6 +247,21 @@ pub enum SyncManifestDecisionV2 {
     },
 }
 
+/// The application's decision for a sync set-folder request.
+#[derive(Debug)]
+pub enum SyncSetFolderDecisionV2 {
+    /// The folder was validated, created when needed and is now the sync
+    /// folder of this device.
+    Accept(SyncFolderInfoDtoV2),
+
+    /// Reject the request with a status code and an error message for the
+    /// initiator.
+    Reject {
+        status: StatusCode,
+        message: String,
+    },
+}
+
 /// The application's decision for a prepare-upload request.
 #[derive(Debug)]
 pub enum PrepareUploadDecisionV2 {
@@ -246,6 +287,7 @@ pub(crate) async fn register(
     body: Incoming,
     state: AppState,
     client_info: RequestClientInfo,
+    from_localrsync: bool,
 ) -> Result<JsonResponse<RegisterResponseDtoV2>, AppError> {
     let payload = body.collect_to_json::<RegisterDtoV2>().await?;
 
@@ -257,7 +299,15 @@ pub(crate) async fn register(
     };
 
     if let Some(v2) = &state.v2 {
-        if fingerprint_valid {
+        if !from_localrsync {
+            // Official LocalSend instances are not part of LocalRsync
+            // discovery, so they never enter the nearby-device list.
+            tracing::debug!(
+                "Ignoring register from {} ({}): not a LocalRsync peer",
+                client_info.ip,
+                payload.alias
+            );
+        } else if fingerprint_valid {
             // Not awaited: registrations arrive in bursts (every device on the
             // network answers an announcement, and a peer scanning its subnet
             // registers with everyone), so the channel fills up easily. Waiting
@@ -293,6 +343,7 @@ pub(crate) async fn register(
             device_type: info.device_type,
             fingerprint: info.token,
             download,
+            app_id: Some(LOCALRSYNC_APP_ID.to_string()),
         },
     })
 }
@@ -348,6 +399,71 @@ pub(crate) async fn sync_folder_info(
             Ok(res)
         }
         Err(_) => Err(AppError::Status(StatusCode::INTERNAL_SERVER_ERROR)),
+    }
+}
+
+/// Handles `POST /api/localsend/v2/sync/set-folder`.
+///
+/// The application owns the sync folder configuration, so it validates and
+/// applies the requested path via a [ServerEventV2::SyncSetFolderRequested]
+/// event and reports the resulting sync folder information. Like the other
+/// sync endpoints, this requires TLS with a verified client certificate: an
+/// unauthenticated peer must not be able to point the sync folder at an
+/// arbitrary directory (the next sync could delete its content).
+pub(crate) async fn sync_set_folder(
+    req: Request<Incoming>,
+    state: AppState,
+    client_info: RequestClientInfo,
+) -> Result<Response<BoxedBody>, AppError> {
+    let v2 = require_v2(&state)?;
+    let query = parse_query(req.uri().query());
+    check_pin(
+        v2.pin.as_deref(),
+        &v2.pin_attempts,
+        &query,
+        client_info.ip.ip,
+    )
+    .await?;
+    require_client_cert(&client_info)?;
+
+    let payload = req
+        .into_body()
+        .collect_to_json::<SyncSetFolderRequestV2>()
+        .await?;
+
+    if payload.path.trim().is_empty() || payload.path.contains('\0') {
+        return Err(AppError::Message(
+            StatusCode::BAD_REQUEST,
+            "Invalid sync folder path".to_string(),
+        ));
+    }
+
+    let request_id = Uuid::new_v4().to_string();
+    let (response_tx, response_rx) = oneshot::channel();
+
+    let event = ServerEventV2::SyncSetFolderRequested {
+        ip: client_info.ip,
+        cert_fingerprint: client_info.cert_fingerprint(),
+        path: payload.path,
+        request_id,
+        response_tx,
+    };
+    if v2.event_tx.send(event).await.is_err() {
+        return Err(AppError::Status(StatusCode::INTERNAL_SERVER_ERROR));
+    }
+
+    match response_rx
+        .await
+        .map_err(|_| AppError::Status(StatusCode::INTERNAL_SERVER_ERROR))?
+    {
+        SyncSetFolderDecisionV2::Accept(info) => Ok(JsonResponse {
+            status: StatusCode::OK,
+            body: info,
+        }
+        .into_response()),
+        SyncSetFolderDecisionV2::Reject { status, message } => {
+            Err(AppError::Message(status, message))
+        }
     }
 }
 

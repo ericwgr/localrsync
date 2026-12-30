@@ -129,6 +129,15 @@ class HttpServerService {
     await _requireServer().respondSyncFolderInfo(info: info);
   }
 
+  /// Answers a pending sync-set-folder request from another device.
+  /// [decision] accepts the requested folder or rejects it with a status/message.
+  Future<void> respondSyncSetFolder({
+    required String requestId,
+    required RsSyncSetFolderDecision decision,
+  }) async {
+    await _requireServer().respondSyncSetFolder(requestId: requestId, decision: decision);
+  }
+
   /// Answers a pending sync manifest request.
   /// [decision] accepts the sync with the computed diff or rejects it.
   Future<void> respondSyncManifest({required String sessionId, required RsSyncManifestDecision decision}) async {

@@ -5,7 +5,7 @@ use localsend::discovery::{
     DeviceChannel, DeviceIdentity, DeviceLog, DiscoveredDevice, DiscoveryConfig, DiscoveryEvent,
     DiscoveryHandle, HttpChannel, StatefulDevice,
 };
-use localsend::model::discovery::{DeviceType, ProtocolType};
+use localsend::model::discovery::{DeviceType, LOCALRSYNC_APP_ID, ProtocolType};
 use localsend::multicast::{DEFAULT_MULTICAST_GROUP_V6, MulticastDevice};
 use localsend::util::interface::InterfaceFilter;
 use std::sync::Arc;
@@ -217,6 +217,9 @@ pub async fn start_discovery(
                 private_key_pem,
             },
             timeout: Duration::from_millis(timeout_ms),
+            // Default search scope: only devices running LocalRsync. Official
+            // LocalSend peers do not identify themselves and stay invisible.
+            app_id: Some(LOCALRSYNC_APP_ID.to_string()),
             event_tx: Some(event_tx),
         },
         stop_rx,

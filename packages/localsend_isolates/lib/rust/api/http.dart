@@ -91,6 +91,14 @@ abstract class RsHttpClient implements RustOpaqueInterface {
     required List<SyncFileInfoV2> files,
   });
 
+  /// Changes the sync folder of another device.
+  ///
+  /// POST /api/localsend/v2/sync/set-folder (LocalRsync extension).
+  ///
+  /// The destination validates the directory, creates it when missing,
+  /// applies it as its sync folder and returns the folder information.
+  Future<SyncFolderInfoDtoV2> syncSetFolder({required ProtocolType protocol, required String ip, required int port, required String path});
+
   /// Uploads a single file, emitting [RsUploadEvent]s on [sink].
   ///
   /// Failures are emitted as [RsUploadEvent::Failed] instead of being

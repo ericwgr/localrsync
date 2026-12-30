@@ -586,7 +586,21 @@
       "phaseCommitted": "Deleted {deleted} file(s) on device",
       "phaseDone": "Sync completed ({uploaded} uploaded, {deleted} deleted)",
       "phaseFailed": "Sync failed: {error}",
-      "phaseCanceled": "Sync canceled"
+      "phaseCanceled": "Sync canceled",
+      "syncFolderEdit": "Change the sync folder on the remote device",
+      "setRemoteFolderTitle": "Remote sync folder",
+      "setRemoteFolderHint": "Absolute path of the folder on the remote device",
+      "setRemoteFolderEmpty": "Enter a folder path",
+      "setRemoteFolderHelp": "The folder becomes the remote device's sync folder. On the next sync its content is overwritten to mirror your local sync folder.",
+      "apply": "Apply",
+      "settingFolder": "Setting…",
+      "setFolderFailed": "Failed to set the sync folder: {error}",
+      "changesTitle": "File changes",
+      "statusPending": "Pending",
+      "statusUploading": "Uploading {progress}%",
+      "statusUploaded": "Uploaded",
+      "statusDeleted": "Deleted",
+      "statusFailed": "Failed"
     }
   },
   "sanitization": {

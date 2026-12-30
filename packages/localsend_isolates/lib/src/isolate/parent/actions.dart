@@ -515,6 +515,48 @@ class IsolateHttpServerSyncFolderInfoAction extends ReduxAction<IsolateControlle
   }
 }
 
+/// Answers a pending [HttpServerSyncSetFolderRequestedEvent] with the result
+/// of applying the requested sync folder. A non-null [info] accepts the
+/// request and reports the new sync folder; when `null`, the request is
+/// rejected with [rejectStatus] and [rejectMessage].
+class IsolateHttpServerSyncSetFolderAnswerAction extends ReduxAction<IsolateController, ParentIsolateState> {
+  final String requestId;
+  final SyncFolderInfoDtoV2? info;
+  final int? rejectStatus;
+  final String? rejectMessage;
+
+  IsolateHttpServerSyncSetFolderAnswerAction({
+    required this.requestId,
+    required this.info,
+    this.rejectStatus,
+    this.rejectMessage,
+  });
+
+  @override
+  ParentIsolateState reduce() {
+    final connection = state.httpServer;
+    if (connection == null) {
+      throw StateError('httpServer is not initialized');
+    }
+
+    connection.sendToIsolate(
+      SendToIsolateData(
+        syncState: null,
+        data: IsolateTask(
+          data: HttpServerSyncSetFolderAnswerTask(
+            requestId: requestId,
+            info: info,
+            rejectStatus: rejectStatus,
+            rejectMessage: rejectMessage,
+          ),
+        ),
+      ),
+    );
+
+    return state;
+  }
+}
+
 /// Answers a pending [HttpServerWebPrepareDownloadEvent].
 class IsolateHttpServerPrepareDownloadDecisionAction extends ReduxAction<IsolateController, ParentIsolateState> {
   final String sessionId;

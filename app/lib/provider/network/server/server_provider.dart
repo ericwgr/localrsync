@@ -373,6 +373,9 @@ class ServerService extends Notifier<ServerState?> {
         _restartAfterListenerFailure(event.error);
       case HttpServerSyncFolderInfoRequestedEvent():
         _onSyncFolderInfoRequested(event);
+      case HttpServerSyncSetFolderRequestedEvent():
+        // ignore: discarded_futures
+        _onSyncSetFolderRequested(event);
       case HttpServerSyncScanStartedEvent():
         ref.redux(syncReceiveProvider).dispatch(SyncReceiveScanStartedAction(folderPath: event.folderPath));
       case HttpServerSyncScanProgressEvent():
@@ -417,6 +420,54 @@ class ServerService extends Notifier<ServerState?> {
           );
     // ignore: discarded_futures
     ref.redux(parentIsolateProvider).dispatch(IsolateHttpServerSyncFolderInfoAction(info: info));
+  }
+
+  /// Applies a remote request to change this device's sync folder
+  /// (`POST /api/localsend/v2/sync/set-folder`): the directory is created
+  /// when missing, becomes the persisted sync folder of this device and the
+  /// new folder information is reported back to the requester.
+  Future<void> _onSyncSetFolderRequested(HttpServerSyncSetFolderRequestedEvent event) async {
+    void reply({SyncFolderInfoDtoV2? info, int status = 400, String message = ''}) {
+      ref
+          .redux(parentIsolateProvider)
+          .dispatch(
+            IsolateHttpServerSyncSetFolderAnswerAction(
+              requestId: event.requestId,
+              info: info,
+              rejectStatus: status,
+              rejectMessage: message,
+            ),
+          );
+    }
+
+    final path = event.path.trim();
+    if (path.isEmpty) {
+      reply(status: 400, message: 'The sync folder path must not be empty');
+      return;
+    }
+
+    try {
+      final type = await FileSystemEntity.type(path);
+      if (type == FileSystemEntityType.notFound) {
+        await Directory(path).create(recursive: true);
+      } else if (type != FileSystemEntityType.directory) {
+        reply(status: 400, message: 'The path is not a directory: $path');
+        return;
+      }
+
+      _logger.info('Remote device ${event.ip} sets the sync folder to $path');
+      final next = await ref.redux(syncFolderProvider).dispatchAsync(ChangeSyncFolderAction(path));
+      final size = next.sizeBytes;
+      reply(
+        info: SyncFolderInfoDtoV2(
+          path: next.path ?? path,
+          sizeBytes: size == null ? null : BigInt.from(size),
+        ),
+      );
+    } catch (e) {
+      _logger.warning('Failed to set sync folder to $path', e);
+      reply(status: 400, message: e.humanErrorMessage);
+    }
   }
 
   /// Restarts the server after its listening socket failed permanently,

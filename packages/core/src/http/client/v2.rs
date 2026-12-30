@@ -4,9 +4,9 @@ use crate::http::dto_v2::{
     InfoResponseDtoV2, PrepareDownloadResponseDtoV2, PrepareUploadRequestDtoV2,
     PrepareUploadResponseDtoV2, PrepareUploadResultV2, RegisterDtoV2, RegisterResponseDtoV2,
     SyncCommitRequestV2, SyncDiffV2, SyncFileInfoV2, SyncFolderInfoDtoV2, SyncFolderInfoResultV2,
-    SyncManifestRequestV2, SyncManifestResultV2,
+    SyncManifestRequestV2, SyncManifestResultV2, SyncSetFolderRequestV2, SyncSetFolderResultV2,
 };
-use crate::model::discovery::ProtocolType;
+use crate::model::discovery::{APP_ID_HEADER, LOCALRSYNC_APP_ID, ProtocolType};
 use futures_util::StreamExt;
 use reqwest::{Response, StatusCode};
 use tokio::io::AsyncWriteExt;
@@ -94,6 +94,7 @@ impl LsHttpClientV2 {
             .client
             .post(&url)
             .header("Content-Type", "application/json")
+            .header(APP_ID_HEADER, LOCALRSYNC_APP_ID)
             .body(serde_json::to_string(&payload)?)
             .send()
             .await?;
@@ -380,6 +381,61 @@ impl LsHttpClientV2 {
                 Ok(SyncFolderInfoResultV2::Info(body))
             }
             StatusCode::NO_CONTENT => Ok(SyncFolderInfoResultV2::NotConfigured),
+            _ => res.into_error().await,
+        }
+    }
+
+    /// Changes the sync folder of another device.
+    ///
+    /// POST /api/localsend/v2/sync/set-folder
+    ///
+    /// This is a LocalRsync extension, not part of the LocalSend protocol
+    /// specification. The destination validates the directory, creates it
+    /// when missing, applies it as its sync folder and returns the updated
+    /// folder information.
+    ///
+    /// # Returns
+    /// [SyncSetFolderResultV2::Updated] with the new folder information, or
+    /// [SyncSetFolderResultV2::Rejected] when the destination refuses the
+    /// folder (unusable path, HTTPS required, declined).
+    pub async fn sync_set_folder(
+        &self,
+        protocol: ProtocolType,
+        ip: &str,
+        port: u16,
+        path: &str,
+    ) -> Result<SyncSetFolderResultV2, ClientError> {
+        let url = TargetUrl {
+            version: ApiVersion::V2,
+            protocol: protocol.as_str(),
+            host: ip.to_string(),
+            port,
+            path: "/sync/set-folder",
+            params: &[],
+        }
+        .to_string();
+
+        let body = SyncSetFolderRequestV2 {
+            path: path.to_string(),
+        };
+
+        let res = self.client.post(&url).json(&body).send().await?;
+
+        match res.status() {
+            StatusCode::OK => {
+                let info = res.json::<SyncFolderInfoDtoV2>().await?;
+                Ok(SyncSetFolderResultV2::Updated(info))
+            }
+            StatusCode::FORBIDDEN | StatusCode::CONFLICT | StatusCode::BAD_REQUEST => {
+                let status = res.status().as_u16();
+                let body = res.text().await.unwrap_or_default();
+                let message = match serde_json::from_str::<crate::http::client::ErrorResponse>(&body)
+                {
+                    Ok(error) => error.message,
+                    Err(_) => body,
+                };
+                Ok(SyncSetFolderResultV2::Rejected { status, message })
+            }
             _ => res.into_error().await,
         }
     }

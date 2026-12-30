@@ -280,6 +280,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RsSyncManifestDecision dco_decode_box_autoadd_rs_sync_manifest_decision(dynamic raw);
 
   @protected
+  RsSyncSetFolderDecision dco_decode_box_autoadd_rs_sync_set_folder_decision(dynamic raw);
+
+  @protected
   RTCSendFileResponse dco_decode_box_autoadd_rtc_send_file_response(dynamic raw);
 
   @protected
@@ -483,6 +486,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RsSyncManifestResult dco_decode_rs_sync_manifest_result(dynamic raw);
+
+  @protected
+  RsSyncSetFolderDecision dco_decode_rs_sync_set_folder_decision(dynamic raw);
 
   @protected
   RsUploadEvent dco_decode_rs_upload_event(dynamic raw);
@@ -786,6 +792,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RsSyncManifestDecision sse_decode_box_autoadd_rs_sync_manifest_decision(SseDeserializer deserializer);
 
   @protected
+  RsSyncSetFolderDecision sse_decode_box_autoadd_rs_sync_set_folder_decision(SseDeserializer deserializer);
+
+  @protected
   RTCSendFileResponse sse_decode_box_autoadd_rtc_send_file_response(SseDeserializer deserializer);
 
   @protected
@@ -991,6 +1000,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RsSyncManifestResult sse_decode_rs_sync_manifest_result(SseDeserializer deserializer);
+
+  @protected
+  RsSyncSetFolderDecision sse_decode_rs_sync_set_folder_decision(SseDeserializer deserializer);
 
   @protected
   RsUploadEvent sse_decode_rs_upload_event(SseDeserializer deserializer);
@@ -1339,6 +1351,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_rs_sync_manifest_decision(RsSyncManifestDecision self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_rs_sync_set_folder_decision(RsSyncSetFolderDecision self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_rtc_send_file_response(RTCSendFileResponse self, SseSerializer serializer);
 
   @protected
@@ -1545,6 +1560,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_rs_sync_manifest_result(RsSyncManifestResult self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_rs_sync_set_folder_decision(RsSyncSetFolderDecision self, SseSerializer serializer);
 
   @protected
   void sse_encode_rs_upload_event(RsUploadEvent self, SseSerializer serializer);

@@ -192,6 +192,26 @@ impl LsHttpClient {
         }
     }
 
+    /// Changes the sync folder of another device (see
+    /// [LsHttpClientV2::sync_set_folder]).
+    ///
+    /// This is a LocalRsync extension; the v3 protocol has no equivalent, so a
+    /// v3 client answers with an error.
+    pub async fn sync_set_folder(
+        &self,
+        protocol: model::discovery::ProtocolType,
+        ip: &str,
+        port: u16,
+        path: &str,
+    ) -> Result<http::dto_v2::SyncSetFolderResultV2, ClientError> {
+        match self {
+            LsHttpClient::V2(client) => client.sync_set_folder(protocol, ip, port, path).await,
+            LsHttpClient::V3(_) => Err(ClientError::Other(anyhow::anyhow!(
+                "sync-set-folder is not supported by the v3 protocol"
+            ))),
+        }
+    }
+
     /// Submits a sync manifest to another device (see
     /// [LsHttpClientV2::sync_manifest]).
     ///
